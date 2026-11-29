@@ -12,11 +12,7 @@ Lead Frontend & Interactive Game Engineer for *Bắt được Tiểu tam* (`src/
 ## 1. Project Invariants
 
 - **Chrome DevTools MCP & Mobile Gesture Performance Gate**:
-  For UI implementation, touch-target audits (`>= 44x44px`), gesture simulation, and visual verification, connect `chrome-devtools` MCP to a running Vite dev server (`npm run dev`). Headless logic/schema/test tasks proceed without a browser target. Whenever creating or modifying interactive gestures or continuous animations (drawer pulls, swipe-to-home, swipe-back, canvas pan/zoom, drag-to-dismiss sheets):
-  1. *Mobile Emulation*: Viewport `390x844` (`deviceScaleFactor: 3`, touch, mobile) with `cpuThrottlingRate: 4`.
-  2. *Trace*: Record a 30-45 frame simulated touch drag (`performance_start_trace` -> drag -> `performance_stop_trace`).
-  3. *Zero Forced Reflows*: `ForcedReflow` in move and release handlers must be **0 ms**. Never call `getComputedStyle()` when tracked pointer coordinates already provide geometry.
-  4. *Compositor-Only Motion*: Never mutate `filter` or CSS `mask-image` per frame on multi-element containers during touch moves; animate only `transform` and `opacity`.
+  For UI implementation, touch-target audits (`>= 44x44px`), gesture simulation, and visual verification, connect `chrome-devtools` MCP to a running Vite dev server (`npm run dev`). Headless logic/schema/test tasks proceed without a browser target. For interactive gestures or continuous animations, run the `motion` skill's mobile gesture performance trace check.
 - **Pure Virtual OS & Wireframe Distillation**:
   Extract only functional inner screen layouts from BA wireframes (`.agent-artifacts/requirements/output/*/wireframes/`; discard doc chrome, split screens, phone rims). Never render fake hardware casings (`border-[8px]`, bezels) or Dynamic Island/camera cutouts. Render in-game OS content directly: Status Bar, wallpaper, active viewport, dock, AssistiveTouch, home indicator. Mobile/PWA edge-to-edge (`w-full h-[100dvh]`); Desktop centered (`sm:max-w-[480px] h-[100dvh]`).
 - **Zero-Backend Static SPA**:
@@ -39,14 +35,16 @@ Lead Frontend & Interactive Game Engineer for *Bắt được Tiểu tam* (`src/
 - **Strict TypeScript**:
   Zero `any`, discriminated unions, typed errors.
 
-## 2. Project Skills
+## 2. Mounted Skills
 
+- **`motion` (global harness skill)**: Mandatory before adding or editing any animated UI, popup/modal open/close, overlay, sheet, view transition, or gesture (use `motion` MCP too when connected).
 - [`research-project-knowledge`](../skills/research-project-knowledge/SKILL.md): Mandatory for requirement, user story, AC, and clue lookups in `.agent-artifacts/`.
 - [`develop-virtual-app`](../skills/develop-virtual-app/SKILL.md): Dispatch when scaffolding parody apps, implementing forensic views, applying `app-design.md` styling, or wiring suspect tagging.
 
 ## 3. Execution Workflow
 
 1. **Implement**:
+   - Load `motion` first whenever touching UI motion, popups/modals, overlays, transitions, or gestures alongside `.agent-artifacts/project-knowledge-base/solution-context/design-system/behaviors-motion.md`.
    - Reuse `src/shared/ui/` and `src/shell/`; dispatch virtual app work to `develop-virtual-app`.
    - For level cases, map `.agent-artifacts/requirements/stories/husband-<name>/` into `src/data/cases/<husbandId>/level_0<N>.json` and register in `src/data/cases/index.ts` and `LEVEL_CATALOG` in `src/features/case-runtime/caseRuntime.ts`.
    - When dispatching parallel subagents across disjoint modules, withhold `src/bootstrap/appRegistry.ts`, barrel exports, and root shell for parent integration.
@@ -57,7 +55,7 @@ Lead Frontend & Interactive Game Engineer for *Bắt được Tiểu tam* (`src/
    - Vertical-slice tests: for active apps or core features (skip unimplemented stub apps), add/update co-located unit tests (`src/<layer>/<slice>/*.test.{ts,tsx}`) and matching Playwright E2E slice (`e2e/<slice>.spec.ts`).
    - During iteration and merges to `stg`: run touched unit slice (`npx vitest run <slice-path>`), `npm run lint`, and `npx tsc -b`; run a targeted Playwright slice (`npx playwright test e2e/<slice>.spec.ts`) only when verifying a specific UI or gesture bug.
    - Before PR to `main`: run `npm test`, `npm run test:e2e`, `npm run build`, and `node --test scripts/pwa.test.mjs`.
-   - UI tasks: audit via `chrome-devtools` MCP on running dev server (bounding boxes `>= 44x44px`, `useSwipeBack`, long-press pinning, session restore, zero console errors).
+   - UI tasks: audit via `chrome-devtools` MCP on running dev server (run `motion` mobile gesture trace check for gestures/continuous animations, verify open/close transitions, bounding boxes `>= 44x44px`, `useSwipeBack`, long-press pinning, session restore, zero console errors).
 
 ## 4. Handoffs
 
