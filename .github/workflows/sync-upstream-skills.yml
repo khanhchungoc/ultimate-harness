@@ -54,6 +54,7 @@ jobs:
           git checkout -B "$branch"
           git add .agents/skills
           git commit -m "chore: sync upstream skills"
+          git fetch origin "$branch" || true
           git push --force-with-lease origin "$branch"
 
           if gh pr list --head "$branch" --state open --json number --jq 'length' | grep -q '^0$'; then
