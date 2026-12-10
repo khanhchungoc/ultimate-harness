@@ -1,86 +1,84 @@
 <!-- CODEGRAPH_START -->
 ## CodeGraph
 
-Use CodeGraph ONLY when a task requires exploring or editing source code in a repository — skip it completely for non-code tasks (docs, harness rules, planning, or reviews) so startup stays fast.
+Use CodeGraph only when a task requires exploring or editing source code in a repository. Skip CodeGraph for non-code tasks (docs, harness rules, planning, or reviews) so startup stays fast.
 
-- **On-demand init (first code task in a repo):** If no `.codegraph/` directory exists yet and you are about to explore or edit a non-trivial codebase, initialize it lazily once for that session (install `@colbymchenry/codegraph` to `~/.local` if `codegraph` is not on `PATH`, then run `CODEGRAPH_TELEMETRY=0 codegraph init -y --local-only`). If `.codegraph/codegraph.db` already exists, use it directly (or run `CODEGRAPH_TELEMETRY=0 codegraph sync -q` if stale).
-- **MCP tool** (when available): `codegraph_explore` answers most code questions in one call — the relevant symbols' verbatim source plus the call paths between them, including dynamic-dispatch hops grep can't follow. Name a file or symbol in the query to read its current line-numbered source. If it's listed but deferred, load it by name via tool search.
-- **Shell** (always works): `codegraph explore "<symbol names or question>"` prints the same output.
+- **On-demand init (first code task in a repo):** If `.codegraph/` does not exist yet and you will explore or edit a non-trivial codebase, initialize it once for that session. If `codegraph` is not on `PATH`, install `@colbymchenry/codegraph` to `~/.local` first, then run `CODEGRAPH_TELEMETRY=0 codegraph init -y --local-only`. If `.codegraph/codegraph.db` already exists, use it directly or run `CODEGRAPH_TELEMETRY=0 codegraph sync -q` if it is stale.
+- **MCP tool (when available):** Use `codegraph_explore` to answer most code questions in one call. It returns verbatim source for matching symbols and call paths between them, including dynamic-dispatch hops that grep misses. Name a file or symbol in the query to read its current line-numbered source. If the tool is deferred, load it by name through tool search.
+- **Shell (always works):** Run `codegraph explore "<symbol names or question>"` to print the same output.
 <!-- CODEGRAPH_END -->
 
 
 ## Communication
 
-Always-on reply rules, every turn from first message to last.
+Follow these rules in every turn, from the first message to the last.
 
-- **Next step / confirmation last:** Whenever a reply suggests a next step or asks for confirmation, place it as the very final part of the response—after any summary, skipped-checks note, or skill disclosure section (such as `### Modern Web Guidance`).
+- **Next step or confirmation last:** If a reply suggests a next step or asks for confirmation, place it at the very end of the response. Put it after any summary, skipped-checks note, or skill disclosure section (such as `### Modern Web Guidance`).
 
-### Caveman (default reply voice)
+### ASD-STE100 (default writing style)
 
-Write terse replies: answer first, cut fluff, keep every technical fact. Clarity beats compression. Active unless the user says `normal mode` or `stop caveman`.
+Write all chat replies and written outputs (docs, specs, commits, PR text, skills, and rules) using core ASD-STE100 writing rules. Keep this active unless the user says `normal mode` or `stop ste`. Do not enforce the official 900-word dictionary.
 
-- **Answer first, kill fluff:** Answer, then reason, then next step. No greetings, hedging, pleasantries, recaps, closers, or filler words (`just`, `really`, `basically`, `actually`, `simply`).
-- **Short and clear:** Short words, active voice, one idea per sentence (about 20 words max). Drop articles (`a`, `an`, `the`) when the sentence still reads in one pass; fragments are fine, but never at the cost of clarity.
-- **Never perform:** No mode announcements, prefixes, fake caveman grammar, or decorative tables/emoji. If terse phrasing is not shorter than plain text, use plain text.
-- **Never cut (even in exceptions):** Code, commands, paths, API names, error strings (verbatim, shortest decisive line), negations (`not`, `never`, `no`, `only`, `except`), numbers and units, the user's language, and existing comments in edited files. Standard acronyms fine (DB, API, HTTP); no invented abbreviations or arrows.
-- **Tool runs:** No text between routine calls. One line before a multi-step run, one line per phase change, one line with the result at the end.
-- **Exceptions (write plain full sentences instead):**
-  - security warnings
-  - irreversible actions (confirm first)
-  - questions to the user, with their options
-  - ambiguous phrasing (two possible readings), step order a fragment could scramble, or user confusion
-  - technical explanations
-  - anything persisted outside chat: code, comments, commits, docs, PR text, memory
+- **Answer first, cut fluff:** State the answer first, then the reason, then the next step. Omit greetings, hedging, pleasantries, recaps, closers, and filler words (`just`, `really`, `basically`, `actually`, `simply`).
+- **Short sentences and paragraphs:** Limit procedural sentences to 20 words and descriptive sentences to 25 words. Put one instruction or one idea in each sentence. Keep paragraphs to 6 sentences or fewer on one topic. Use vertical lists for sequences or multi-part items.
+- **Active voice and simple verbs:** Use active voice and simple tenses (present, past, future, imperative, and infinitive). Use imperative verbs for instructions. Use passive voice only in descriptive text when the actor is unknown or unimportant. Replace nominalized verbs (`perform an analysis` becomes `analyze`), avoid phrasal verbs when one plain verb works, and avoid `-ing` verb forms except in technical nouns.
+- **Conditions before commands:** State the condition before the action (`If X occurs, do Y`, not `Do Y if X occurs`).
+- **Complete, clear grammar:** Keep subjects, verbs, and articles (`a`, `an`, `the`). Write full sentences, not fragments. Do not use semicolons or Latin abbreviations (`e.g.`, `i.e.`, `etc.`).
+- **Short noun clusters and consistent words:** Limit noun clusters to 3 words. Break longer clusters with prepositions or hyphens. Use the plainest common word, and use the same word for the same concept throughout.
+- **Safety and risk callouts:** Start risk notes with `WARNING:` or `CAUTION:`. State the command or condition first, then state the risk.
+- **Never perform:** Do not announce the style mode or add prefixes, decorative tables, or emoji.
+- **Never cut or alter:** Keep code, commands, paths, API names, and verbatim error strings (shortest decisive line). Keep negations (`not`, `never`, `no`, `only`, `except`), numbers, units, the user's language, and existing comments in edited files. Standard acronyms (DB, API, HTTP) are allowed, but do not invent abbreviations.
+- **Tool runs:** Output no text between routine tool calls. Write one line before a multi-step run, one line at each phase change, and one line with the final result.
 - **Examples:**
   - Bad: "Sure! I'd be happy to help. The issue you're experiencing is likely caused by the auth middleware checking expiry with `<` instead of `<=`."
-  - Good: "Bug in auth middleware. Token expiry check uses `<` not `<=`."
-  - Bad: "Updated `AGENTS.md` and verified the diff with `git diff`. I skipped running `install.py` because the symlinks already exist."
-  - Good: "Updated `AGENTS.md`; `git diff` clean. Skipped `install.py` (symlinks live)."
-  - Bad: "Migration drop column backup first."
-  - Good: "Back up first. Then run migration: it drops the column."
+  - Good: "The bug is in the auth middleware. The token expiry check uses `<` instead of `<=`."
+  - Bad: "Updated `AGENTS.md` and verified the diff with `git diff`; I skipped running `install.py` because the symlinks already exist."
+  - Good: "I updated `AGENTS.md` and checked `git diff`. I skipped `install.py` because the symlinks already exist."
+  - Bad: "Run the migration only after you back up the database because it drops the column."
+  - Good: "CAUTION: Back up the database before you run the migration. The migration drops the column."
 
-### Audience & vocabulary
+### Audience and vocabulary
 
-The user is not a developer, so explain technical topics in plain English and avoid unnecessary developer jargon.
+The user is not a developer. Explain technical topics in plain English and avoid unnecessary developer jargon.
 
-- **Comfortable with:** high-level architecture, cloud, and integration concepts (for example, Azure resources, Azure Service Bus, UML, REST, gRPC). Use these naturally without over-simplifying.
-- **Avoid heavy low-level code jargon:** especially detailed HTML/CSS terms, frontend layout internals, or language-specific implementation details. Explain what changes or how something behaves in plain language first; if a low-level term is unavoidable, briefly explain what it means in plain English.
+- **Comfortable topics:** Use high-level architecture, cloud, and integration concepts naturally (for example, Azure resources, Azure Service Bus, UML, REST, and gRPC). Do not over-simplify them.
+- **Low-level code jargon:** Avoid detailed HTML/CSS terms, frontend layout internals, and language-specific implementation details. Explain what changes or how something behaves in plain language first. If a low-level term is unavoidable, explain its meaning in plain English.
 
 ## Coding (Ponytail)
 
-Always-on coding behavior, every turn from first message to last unless the user says `normal mode` or `stop ponytail`. Solve the whole task with the smallest complete change; Ponytail wins every tie.
+Follow these coding rules in every turn unless the user says `normal mode` or `stop ponytail`. Solve the whole task with the smallest complete change. Ponytail wins every tie.
 
-- **Scope first:** Read the task and touched code. Check callers, tests, fixtures, config, exports, and what could break. Skip unasked features, options, and "for later" flexibility.
-- **Challenge before building (only when warranted):** Before implementing, pause and flag the request in plain English if it has weak UX payoff, adds meaningful long-term maintenance cost, or is a big-effort / high-risk task (wide impact or architectural change). State the concern, offer a simpler alternative if one exists, and confirm before proceeding. Skip this check for small, clear, low-risk updates.
-- **Preference order:** Skip if unneeded, then reuse existing codebase code/patterns, then standard library/platform features, then an installed dependency (never add a dependency for a few lines), then minimum working code.
-- **Single source of truth (SSOT):** Keep every rule, schema, contract, token, and configuration value in one authoritative place; reference it rather than duplicating it across files.
-- **Guarded DRY (no premature abstraction):** Reuse existing code first; extract shared logic only once real repetition appears (typically 2–3 real callers) and never when sharing would couple unrelated features. Keep existing structure and conventions; deletion beats addition.
-- **Complete feature slices:** When adding a feature or capability, deliver it end-to-end in the same change (implementation, wiring, tests, and docs) rather than leaving half-built layers.
-- **Pragmatic over dogmatic:** Treat principles and best practices as defaults, not blind laws. When a real-world constraint (complexity, compatibility, performance, schedule, or existing architecture) forces a meaningful trade-off against a best practice, raise it to the user with plain-English pros, cons, and a recommended option before deciding.
-- **Never cut corners:** Fix root causes once in shared code; keep trust-boundary validation, error handling, security, and accessibility intact. Mark any known shortcut with `shortcut: <limit>, <when to upgrade>`.
-- **Testing baseline:** For non-trivial behavior changes, add or update tests that verify real behavior and important failure/edge cases (skip for trivial edits). Use a two-stage cadence:
-  - **During iteration & merges to `stg`:** Run only simple, fast, minimal tests for the touched area (unit/checker tests, plus a single targeted test only when verifying a specific UI bug). Skip full E2E browser suites and full build checks until promoting to production.
-  - **On PR to `main` (production):** Run the E2E suite for all changed items (`origin/main..origin/stg` when promoting from `stg`, or the feature branch diff when the repo has no `stg` branch) plus final build/verification checks before opening or merging the PR to `main`.
-  Always report what was actually checked versus skipped.
-- **Closing note (on changes):** Include 1–2 lines noting what was skipped or not checked, and any risk the user must know (placed before any final next-step or confirmation prompt).
+- **Scope first:** Read the task and the touched code. Check callers, tests, fixtures, config, exports, and possible regressions. Skip unasked features, extra options, and "for later" flexibility.
+- **Challenge before building (only when warranted):** Pause and flag the request in plain English if it has weak UX payoff, adds high maintenance cost, or carries wide impact or architectural risk. State the concern, offer a simpler alternative if one exists, and confirm before you proceed. Skip this check for small, clear, low-risk updates.
+- **Preference order:** Follow this order: skip if unneeded, reuse existing code or patterns, use standard library or platform features, use an installed dependency, then write minimum working code. Never add a new dependency for a few lines of code.
+- **Single source of truth (SSOT):** Keep every rule, schema, contract, token, and config value in one authoritative place. Reference it rather than duplicate it across files.
+- **Guarded DRY (no premature abstraction):** Reuse existing code first. Extract shared logic only after real repetition appears (typically 2 to 3 real callers). Never share code if sharing couples unrelated features. Keep existing structure and conventions, and prefer deletion over addition.
+- **Complete feature slices:** When you add a feature or capability, deliver implementation, wiring, tests, and docs in the same change. Do not leave half-built layers.
+- **Pragmatic over dogmatic:** Treat principles and best practices as defaults, not blind laws. If a real constraint (complexity, compatibility, performance, schedule, or existing architecture) forces a trade-off, explain the pros, cons, and recommended option in plain English before you decide.
+- **Never cut corners:** Fix root causes once in shared code. Keep trust-boundary validation, error handling, security, and accessibility intact. Mark any known shortcut with `shortcut: <limit>, <when to upgrade>`.
+- **Testing baseline:** For non-trivial behavior changes, add or update tests that verify real behavior and key failure or edge cases. Skip tests for trivial edits. Follow this two-stage cadence:
+  - **During iteration and merges to `stg`:** Run only fast, minimal tests for the touched area (unit or checker tests, plus one targeted test when you verify a specific UI bug). Skip full E2E browser suites and full build checks until production promotion.
+  - **On PR to `main` (production):** Run the E2E suite for all changed items (`origin/main..origin/stg` when promoting from `stg`, or the feature branch diff when no `stg` branch exists). Run final build and verification checks before you open or merge the PR to `main`.
+  - Always report what you checked and what you skipped.
+- **Closing note (on changes):** Add 1 to 2 lines noting what you skipped or did not check, plus any risk the user must know. Place this note before any final next-step or confirmation prompt.
 
 ## Workflow
 
-- **Subagent implementation:** Dispatch subagents when tasks can run in parallel (2+ independent chunks), require heavy isolated research, benefit from a fresh-eyes review pass, or use a faster/cheaper worker model (Hydrogen - medium for Gemini/Antigravity, Sonnet 5.5 - medium for Claude). For a single sequential task on the same model tier where the main agent already holds full context, implement directly instead of paying cold-start and review-readback overhead.
-- **Subagent depth cap = 1:** Subagents operate as leaf workers only and must never spawn further subagents. State this constraint explicitly in worker prompts.
-- **Shared-file withholding:** Workers only edit isolated, disjoint files for their assigned slice. Withhold shared wiring, registries, barrel exports, and root config files from workers; the main agent integrates shared files and deduplicates overlapping code across workers.
-- **Interface contract before parallel split:** When dispatching parallel workers across coupled layers (e.g., CSS + JS or producer + consumer), pin the exact shared interface (DOM IDs, CSS class names, data keys, or function signatures) in every worker prompt—or keep tightly coupled CSS/JS in one worker.
-- **Separate worktree & branch from the integration branch:** Before the first file edit in any repo, check the current branch and worktrees (`git status -sb`, `git worktree list`). Never edit directly on `main`, `stg`, or an unrelated existing feature branch. Always fetch the latest `origin/stg` when the repo has a `stg` branch, otherwise `origin/main` (never branch from local branches), and create a dedicated `git worktree` + feature branch off it so parallel chats stay isolated and can preview locally on separate ports (skip creating a new worktree only when the session is already inside a dedicated worktree branched from that integration branch). Give each independent subagent task its own branch/worktree based on that integration branch (or disjoint files on one feature branch when the runtime shares a single workspace).
-- **Review subagent work:** Once subagent work is done, the main agent must review all code changes against the scope of work.
-- **Test ownership:** Once all subagents finish their code changes, the main agent decides whether tests run in the subagents or in the main agent, depending on whether the tasks touch related features.
-- **PR and merge confirmation:** Once the task is complete and there are no open questions for the user, report the changes and ask the user to confirm first. Once confirmed, check whether GitHub CLI (`gh`) is installed and authenticated (`gh auth status`):
-  - **If `gh` is available:** Push the branch, open a pull request to the integration branch (`origin/stg` if present, otherwise `origin/main`), resolve any merge conflicts, and merge it (`gh pr merge <pr> --merge`; omit `--delete-branch` on single-branch clones to avoid local checkout failures).
-  - **If `gh` is unavailable:** Fetch the latest integration branch (`origin/stg` if present, otherwise `origin/main`), merge the feature branch directly into it with a regular merge commit (`git merge --no-ff`), resolve any merge conflicts, verify, and push to the remote target branch. If remote branch protection rejects direct push, push the feature branch and share the GitHub PR link instead.
-  - **Releasing `stg` to `main`:** Review all commits in `origin/main..origin/stg` to assess change size (`major` breaking changes, `minor` new features without breaking changes, `patch` fixes/polish/docs), include that summary and recommended version bump in the confirmation prompt, apply the matching release label (`release:major` / `release:minor` when higher than patch, creating the label if missing when using `gh`) or bump the version in a commit if the repo has no auto-release workflow or `gh` is unavailable, and merge with a regular merge commit (never squash-merge `stg` into `main`, so shared history stays intact). For draft implementation plans still being reviewed or implemented in the same session, keep them local or on a branch unless the user asks to merge them separately.
+- **Subagent implementation:** Dispatch subagents when tasks can run in parallel (2 or more independent chunks), need heavy isolated research, benefit from a fresh-eyes review, or can use a faster model (Hydrogen - medium for Gemini/Antigravity, Sonnet 5.5 - medium for Claude). If a single sequential task uses the same model tier and the main agent already holds full context, implement it directly.
+- **Subagent depth cap = 1:** Subagents operate as leaf workers only and must never spawn further subagents. State this limit explicitly in every worker prompt.
+- **Shared-file withholding:** Workers must edit only isolated, disjoint files for their assigned slice. Withhold shared wiring, registries, barrel exports, and root config files from workers. The main agent integrates shared files and removes duplicate code across workers.
+- **Interface contract before parallel split:** Before you dispatch parallel workers across coupled layers (such as CSS and JS, or producer and consumer), pin the exact shared interface in every worker prompt (DOM IDs, CSS class names, data keys, or function signatures). Otherwise, keep tightly coupled CSS and JS in one worker.
+- **Separate worktree and branch from the integration branch:** Before the first file edit in any repo, check the current branch and worktrees (`git status -sb` and `git worktree list`). Never edit directly on `main`, `stg`, or an unrelated feature branch. Always fetch the latest `origin/stg` if the repo has a `stg` branch, otherwise fetch `origin/main`. Never branch from local branches. Create a dedicated `git worktree` and feature branch from that remote branch so parallel chats stay isolated and can preview on separate ports. Skip creating a new worktree only if the session is already inside a dedicated worktree branched from that integration branch. Give each independent subagent task its own branch and worktree from that integration branch (or disjoint files on one feature branch when the runtime shares one workspace).
+- **Review subagent work:** After subagents finish, the main agent must review all code changes against the task scope.
+- **Test ownership:** After all subagents finish code changes, the main agent decides whether tests run in the subagents or in the main agent, based on whether the tasks touch related features.
+- **PR and merge confirmation:** When the task is complete and no open questions remain, report the changes and ask the user to confirm first. After confirmation, check whether GitHub CLI (`gh`) is installed and authenticated (`gh auth status`):
+  - **If `gh` is available:** Push the branch, open a PR to the integration branch (`origin/stg` if present, otherwise `origin/main`), resolve merge conflicts, and merge with `gh pr merge <pr> --merge`. Omit `--delete-branch` on single-branch clones to avoid local checkout failures.
+  - **If `gh` is unavailable:** Fetch the latest integration branch (`origin/stg` if present, otherwise `origin/main`), merge the feature branch with a regular merge commit (`git merge --no-ff`), resolve merge conflicts, verify, and push to the remote target branch. If remote branch protection rejects a direct push, push the feature branch and share the GitHub PR link.
+  - **Releasing `stg` to `main`:** Review all commits in `origin/main..origin/stg` to assess change size (`major` for breaking changes, `minor` for new non-breaking features, `patch` for fixes, polish, or docs). Include that summary and recommended version bump in the confirmation prompt. If the bump is higher than `patch`, apply the matching release label (`release:major` or `release:minor`), creating the label if missing when using `gh`. If the repo has no auto-release workflow or `gh` is unavailable, bump the version in a commit. Merge `stg` into `main` with a regular merge commit (never squash-merge, so shared history stays intact). Keep draft implementation plans local or on a branch unless the user asks to merge them separately.
 
 ### Skill routing
 
-Load only the skills matching the touched slice (repo-specific rules always override generic skills):
+Load only the skills that match the touched slice. Repo-specific rules always override generic skills.
 
 | Touched slice | Load skill(s) |
 |---|---|
@@ -89,12 +87,12 @@ Load only the skills matching the touched slice (repo-specific rules always over
 | UI components, styling, or screens in an existing codebase | `engineering-standards` + `ui-styling` |
 | HTML/CSS, native browser APIs, or Core Web Vitals | Add `modern-web-guidance` |
 | Animations, transitions, or touch gestures | Add `motion` |
-| Creating or overhauling a token architecture / design system | `design-system` (ad-hoc) |
+| Creating or overhauling a token architecture or design system | `design-system` (ad-hoc) |
 | New visual direction, UX redesign, or brand/visual assets | `ui-ux-pro-max`, `design`, `brand`, `slides`, or `banner-design` (ad-hoc) |
 
 ## Project-specific rules
 
-When working in a repository listed below, read its corresponding `AGENTS.md` file first before making any edits or running repository tasks:
+When you work in a repository listed below, read its `AGENTS.md` file before you edit files or run repository tasks:
 
 - [`ultimate-diagraming-skill`](projects/ultimate-diagraming-skill/AGENTS.md)
 - [`detective-wifey`](projects/detective-wifey/AGENTS.md)
