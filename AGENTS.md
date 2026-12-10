@@ -64,7 +64,17 @@ Follow these coding rules in every turn unless the user says `normal mode` or `s
 
 ## Workflow
 
-- **Subagent implementation:** Dispatch subagents when tasks can run in parallel (2 or more independent chunks), need heavy isolated research, benefit from a fresh-eyes review, or can use a faster model (Hydrogen - medium for Gemini/Antigravity, Sonnet 5.5 - medium for Claude). If a single sequential task uses the same model tier and the main agent already holds full context, implement it directly.
+- **Subagent delegation (keep orchestrator context small):** High-cost orchestrators (such as `Neon` or `Opus`) keep their context lean by delegating heavy reads, verbose logs, and bounded edits to cheaper subagents. Dispatch a subagent when any of these triggers apply:
+  - **Parallel work:** Two or more independent chunks can run at the same time.
+  - **Broad research:** A task requires searching across multiple modules, reading 4 or more files, or scanning long logs. Return only the file paths, symbols, and facts needed by the orchestrator.
+  - **Bounded edits or tests:** A task has a clear contract for isolated files, tests, docs, or multi-file refactors, especially after the orchestrator has already accumulated prior turns in the session.
+  - **Fresh-eyes review or verification:** Diff reviews, lint checks, or test runs whose raw logs would bloat the orchestrator's context.
+  - **Keep in the orchestrator:** Architecture decisions, ambiguous requirements, shared wiring files, and tiny single-file edits where the orchestrator already holds the file.
+- **Subagent type and model routing:** Pick the matching subagent type and cheaper model tier for each delegated task (when the runtime allows selecting a tier):
+  - **Read-only research or log scanning:** Use a read-only research subagent (`research` in Antigravity, `Explore` in Claude) on a fast, low-cost tier (`flash` / `Hydrogen - medium` / `Haiku`).
+  - **Isolated implementation, tests, or diff review:** Use an editing subagent (`self` in Antigravity, general worker in Claude) on a mid-cost tier (`flash` / `Hydrogen - medium` / `Sonnet 5.5 - medium`).
+  - **Live UI or web verification:** Use the browser subagent (`browser` in Antigravity) on `flash`.
+  - **Project-specific custom agent:** Use a repo's custom agent (such as `frontend-game-developer` in `detective-wifey`) when project rules require it.
 - **Subagent depth cap = 1:** Subagents operate as leaf workers only and must never spawn further subagents. State this limit explicitly in every worker prompt.
 - **Shared-file withholding:** Workers must edit only isolated, disjoint files for their assigned slice. Withhold shared wiring, registries, barrel exports, and root config files from workers. The main agent integrates shared files and removes duplicate code across workers.
 - **Interface contract before parallel split:** Before you dispatch parallel workers across coupled layers (such as CSS and JS, or producer and consumer), pin the exact shared interface in every worker prompt (DOM IDs, CSS class names, data keys, or function signatures). Otherwise, keep tightly coupled CSS and JS in one worker.
