@@ -39,6 +39,26 @@ class TestInstall(unittest.TestCase):
             self.assertFalse((home / ".claude" / "agents" / "fe-dev.md").exists())
             self.assertFalse((home / ".claude" / "projects").exists())
 
+    def test_check_reports_missing_and_outdated_entries_without_writing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "harness"
+            home = Path(tmp) / "home"
+            self._create_harness(root)
+
+            self.assertEqual(install.run_check(root=root, home=home, runtime="claude"), 1)
+            self.assertFalse(home.exists())
+            # A runtime that was never set up is not a problem when you check all of them.
+            self.assertEqual(install.run_check(root=root, home=home), 0)
+
+            install.run_install(root=root, home=home, runtime="claude", mode="copy")
+            self.assertEqual(install.run_check(root=root, home=home), 0)
+
+            skill = root / ".agents" / "skills" / "global-skill" / "SKILL.md"
+            skill.write_text("---\nname: global-skill\n---\nNew rule\n", encoding="utf-8")
+            installed = home / ".claude" / "skills" / "global-skill"
+            self.assertEqual(install.install_state(skill.parent, installed), "outdated")
+            self.assertEqual(install.run_check(root=root, home=home), 1)
+
     def test_project_install_into_user_scope_and_codex_skip(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "harness"

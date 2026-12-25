@@ -5,6 +5,7 @@ Built-in checks always run using Python's standard library only:
   - High-confidence secret patterns (matched values are ALWAYS redacted)
   - High-signal risky config/code patterns (disabled TLS verification, unsafe YAML,
     Python subprocess shell=True, Python pickle deserialization)
+  - Supply-chain patterns (workflow-wide write permissions, npx tools without a fixed version)
 
 Optional external scanners are auto-detected when on PATH unless --skip-external is set:
   gitleaks, osv-scanner, npm audit, pip-audit, semgrep
@@ -42,6 +43,12 @@ IGNORED_DIRS = frozenset({
     ".codegraph",
     ".mypy_cache",
     ".pytest_cache",
+})
+
+# If the size limit skips one of these, the report names the file.
+SOURCE_EXTENSIONS = frozenset({
+    ".c", ".cs", ".cjs", ".go", ".java", ".js", ".jsx", ".kt", ".mjs", ".php", ".ps1", ".py",
+    ".rb", ".rs", ".sh", ".swift", ".ts", ".tsx", ".vue", ".yaml", ".yml",
 })
 
 PROSE_EXTENSIONS = frozenset({".md", ".markdown", ".rst", ".txt", ".adoc"})
@@ -198,6 +205,13 @@ SHELL_TRUE_RE = re.compile(r"\bshell\s*=\s*True\b")
 SUBPROCESS_CONTEXT_RE = re.compile(r"\b(?:subprocess\.\w+|Popen|check_output|check_call)\s*\(")
 PICKLE_LOAD_RE = re.compile(r"\bpickle\.loads?\s*\(")
 
+# A block or a value at the start of a line applies to every job of the workflow.
+WORKFLOW_WRITE_RE = re.compile(r"^permissions:(?:[ \t]*write-all\b|[^\n]*\n(?:[ \t]+[^\n]*\n|[ \t]*\n)*?[ \t]+contents:[ \t]*write\b)", re.M)
+NPX_COMMAND_RE = re.compile(r"\bnpx\s+(?:-y|--yes)\s+(@?[\w./-]+)(?:@([\w.^~-]+))?")
+NPX_ARGS_RE = re.compile(
+    r"""["']npx["'][^{}]{0,200}?["'](?:-y|--yes)["']\s*,\s*["'](@?[^"'@\s]+)(?:@([^"'\s]+))?["']"""
+)
+
 EXTERNAL_SCANNERS = ("gitleaks", "osv-scanner", "npm-audit", "pip-audit", "semgrep")
 
 
@@ -281,7 +295,7 @@ def is_sensitive_filename(path: Path) -> bool:
 
 def iter_target_files(
     target: Path, max_file_bytes: int
-) -> tuple[list[tuple[Path, str]], list[Path], int, int]:
+) -> tuple[list[tuple[Path, str]], list[Path], list[Path], int]:
     """Yield readable UTF-8 non-binary files within size bounds, plus sensitive filenames."""
     candidates: list[Path] = []
     if target.is_file():
@@ -294,7 +308,7 @@ def iter_target_files(
 
     readable: list[tuple[Path, str]] = []
     sensitive_paths: list[Path] = []
-    skipped_size = 0
+    skipped_size: list[Path] = []
     skipped_binary = 0
     for fpath in candidates:
         try:
@@ -306,7 +320,7 @@ def iter_target_files(
         if is_sensitive_filename(fpath):
             sensitive_paths.append(fpath)
         if size > max_file_bytes:
-            skipped_size += 1
+            skipped_size.append(fpath)
             continue
         try:
             raw = fpath.read_bytes()
@@ -324,7 +338,37 @@ def iter_target_files(
     return readable, sensitive_paths, skipped_size, skipped_binary
 
 
-def scan_builtin(target: Path, max_file_kb: int) -> tuple[list[Finding], dict[str, int]]:
+def scan_supply_chain(rel: str, content: str) -> list[Finding]:
+    """Find workflow-wide write access and npx tools that run their latest version."""
+    findings: list[Finding] = []
+
+    def add(rule_id: str, offset: int, message: str, evidence: str) -> None:
+        line = content.count("\n", 0, offset) + 1
+        if not is_comment_only(content.splitlines()[line - 1]):
+            findings.append(Finding("builtin-static", rule_id, "Medium", rel, line, message, evidence))
+
+    if re.search(r"(?:^|/)\.github/workflows/[^/]+\.ya?ml$", rel):
+        match = WORKFLOW_WRITE_RE.search(content)
+        if match:
+            add(
+                "ci-workflow-wide-write",
+                match.start(),
+                "All jobs of this workflow can write to the repository. Give write access only to the job that needs it.",
+                "workflow-level contents: write",
+            )
+    for pattern in (NPX_COMMAND_RE, NPX_ARGS_RE):
+        for match in pattern.finditer(content):
+            if not re.match(r"\d", match.group(2) or ""):
+                add(
+                    "supply-chain-unpinned-npx",
+                    match.start(),
+                    "npx runs the latest version of this tool without a question. Pin an exact version.",
+                    match.group(1),
+                )
+    return findings
+
+
+def scan_builtin(target: Path, max_file_kb: int) -> tuple[list[Finding], dict[str, Any]]:
     base = target.parent if target.is_file() else target
     max_file_bytes = max_file_kb * 1024
     files, sensitive_paths, skipped_size, skipped_binary = iter_target_files(target, max_file_bytes)
@@ -348,6 +392,8 @@ def scan_builtin(target: Path, max_file_kb: int) -> tuple[list[Finding], dict[st
         rel = normalize_relpath(fpath, base)
         lines = content.splitlines()
         is_prose = fpath.suffix.lower() in PROSE_EXTENSIONS
+        if not is_prose:
+            findings.extend(scan_supply_chain(rel, content))
 
         for idx, line in enumerate(lines):
             lineno = idx + 1
@@ -479,7 +525,10 @@ def scan_builtin(target: Path, max_file_kb: int) -> tuple[list[Finding], dict[st
 
     stats = {
         "files_scanned": len(files),
-        "files_skipped_size": skipped_size,
+        "files_skipped_size": len(skipped_size),
+        "source_files_skipped_size": [
+            normalize_relpath(p, base) for p in skipped_size if p.suffix.lower() in SOURCE_EXTENSIONS
+        ],
         "files_skipped_binary": skipped_binary,
     }
     return findings, stats
@@ -885,6 +934,11 @@ def format_text_report(payload: dict[str, Any]) -> str:
         detail = f" ({sc['reason']})" if sc["reason"] else ""
         lines.append(f"  - {sc['name']}: {sc['status']}{detail} [findings={sc['findings_count']}]")
 
+    if summary["source_files_skipped_size"]:
+        lines.append("")
+        lines.append("WARNING: These source files were NOT scanned. Raise --max-file-kb to include them:")
+        lines.extend(f"  - {name}" for name in summary["source_files_skipped_size"])
+
     lines.append("")
     if not payload["findings"]:
         lines.append("No findings detected by automated passive checks.")
@@ -991,6 +1045,7 @@ def main(argv: list[str] | None = None) -> int:
         "summary": {
             "files_scanned": stats["files_scanned"],
             "files_skipped_size": stats["files_skipped_size"],
+            "source_files_skipped_size": stats["source_files_skipped_size"],
             "files_skipped_binary": stats["files_skipped_binary"],
             "total_findings": total_findings,
             "returned_findings": len(serialized_findings),

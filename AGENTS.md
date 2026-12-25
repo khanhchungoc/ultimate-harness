@@ -3,7 +3,7 @@
 
 Use CodeGraph only when a task requires exploring or editing source code in a repository. Skip CodeGraph for non-code tasks (docs, harness rules, planning, or reviews) so startup stays fast.
 
-- **On-demand init (first code task in a repo):** If `.codegraph/` does not exist yet and you will explore or edit a non-trivial codebase, initialize it once for that session. If `codegraph` is not on `PATH`, install `@colbymchenry/codegraph` to `~/.local` first, then run `CODEGRAPH_TELEMETRY=0 codegraph init -y --local-only`. If `.codegraph/codegraph.db` already exists, use it directly or run `CODEGRAPH_TELEMETRY=0 codegraph sync -q` if it is stale.
+- **On-demand init (first code task in a repo):** If `.codegraph/` does not exist yet and you will explore or edit a non-trivial codebase, initialize it once for that session. If `codegraph` is not on `PATH`, install `@colbymchenry/codegraph@1.6.7` to `~/.local` first, then run `CODEGRAPH_TELEMETRY=0 codegraph init -y --local-only`. If `.codegraph/codegraph.db` already exists, use it directly or run `CODEGRAPH_TELEMETRY=0 codegraph sync -q` if it is stale.
 - **MCP tool (when available):** Use `codegraph_explore` to answer most code questions in one call. It returns verbatim source for matching symbols and call paths between them, including dynamic-dispatch hops that grep misses. Name a file or symbol in the query to read its current line-numbered source. If the tool is deferred, load it by name through tool search.
 - **Shell (always works):** Run `codegraph explore "<symbol names or question>"` to print the same output.
 <!-- CODEGRAPH_END -->
@@ -53,6 +53,8 @@ Follow these coding rules in every turn unless the user says `normal mode` or `s
 - **Preference order:** Follow this order: skip if unneeded, reuse existing code or patterns, use standard library or platform features, use an installed dependency, then write minimum working code. Never add a new dependency for a few lines of code.
 - **Single source of truth (SSOT):** Keep every rule, schema, contract, token, and config value in one authoritative place. Reference it rather than duplicate it across files.
 - **Guarded DRY (no premature abstraction):** Reuse existing code first. Extract shared logic only after real repetition appears (typically 2 to 3 real callers). Never share code if sharing couples unrelated features. Keep existing structure and conventions, and prefer deletion over addition.
+- **Keep files small enough to change safely:** If a file has more than 800 lines, put new features in a new module. If a function has more than 150 lines (without the functions inside it), extract a part before you add to it. This rule overrides "keep existing structure" in the rule above. A limit set by the repository overrides these numbers.
+- **Turn repeated problems into checks:** If the same defect appears twice, add a test or a lint rule that fails. A written rule alone is not enough.
 - **Complete feature slices:** When you add a feature or capability, deliver implementation, wiring, tests, and docs in the same change. Do not leave half-built layers.
 - **Pragmatic over dogmatic:** Treat principles and best practices as defaults, not blind laws. If a real constraint (complexity, compatibility, performance, schedule, or existing architecture) forces a trade-off, explain the pros, cons, and recommended option in plain English before you decide.
 - **Never cut corners:** Fix root causes once in shared code. Keep trust-boundary validation, error handling, security, and accessibility intact. Mark any known shortcut with `shortcut: <limit>, <when to upgrade>`.
@@ -104,8 +106,7 @@ Load only the skills that match the touched slice. Repo-specific rules always ov
 
 ## Project-specific rules
 
-When you work in a repository listed below, read its `AGENTS.md` file before you edit files or run repository tasks:
+When you work in a repository listed below, read its `AGENTS.md` file before you edit files or run repository tasks. For all other repositories, keep the rules in the `AGENTS.md` file of the repository, so that remote sessions also get them:
 
 - [`ultimate-diagraming-skill`](projects/ultimate-diagraming-skill/AGENTS.md)
 - [`detective-wifey`](projects/detective-wifey/AGENTS.md)
-- [`ultimate-spec-workspace`](projects/ultimate-spec-workspace/AGENTS.md)

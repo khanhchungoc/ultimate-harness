@@ -2,7 +2,7 @@
 
 Load when designing, implementing, reviewing, or refactoring web frontend logic, state management, async flows, accessibility semantics, or browser security.
 
-*Scope note: Visual layout, design tokens, CSS styling, and UI animations belong to dedicated design and motion skills (`ui-ux-pro-max`, `ui-styling`, `design-system`, `design`, `motion`). This reference covers frontend engineering correctness only.*
+*Scope note: Visual layout, choice of design tokens, CSS styling, and UI animations belong to dedicated design and motion skills (`ui-ux-pro-max`, `ui-styling`, `design-system`, `design`, `motion`). This reference covers frontend engineering correctness and the reuse of UI parts.*
 
 ## State Ownership and Async Race Conditions
 
@@ -17,6 +17,13 @@ Load when designing, implementing, reviewing, or refactoring web frontend logic,
 - **Manage keyboard and focus in overlays.** Modals, drawers, popovers, and menus must move focus inside on open, keep Tab focus trapped while modal, close on `Escape`, and restore focus to the triggering element on close.
 - **Wire programmatic form labels and errors.** Every input needs an explicit `<label htmlFor>` (or `aria-labelledby`), linked error/hint text via `aria-describedby`, and `aria-invalid` on failure. Never rely on `placeholder` as the only label.
 - **Announce dynamic status changes.** Inline validation summaries, toast alerts, and async save/error results must use appropriate `role="alert"` / `aria-live="polite"` regions so assistive tech hears updates without stealing focus.
+
+## Shared UI Parts
+
+- **Search before you build.** Before you add a dialog, menu, popup, icon button, or form row, search for the shared version. Extend it when a feature is missing. Do not build a second one.
+- **Share the behavior, not only the style.** Keep position, focus, `Escape`, and outside clicks of overlays in one helper. Copies of this logic drift first.
+- **Extract on the third copy.** If two copies exist and you need a third, move the shared part out first.
+- **Guard the shared part.** When you add a shared part, list it in the repository's `AGENTS.md` and add a test that fails on a new copy.
 
 ## Browser Security
 
