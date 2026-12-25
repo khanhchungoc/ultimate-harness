@@ -153,6 +153,51 @@ def resolve_projects(names: list[str], projects_root: Path) -> list[Path]:
     return resolved
 
 
+def install_state(src: Path, dst: Path) -> str:
+    """Return linked, copy, missing, or outdated for one installed entry."""
+    if not dst.exists():
+        return "missing"
+    if dst.resolve() == src.resolve():
+        return "linked"
+    return "copy" if same_content(src, dst) else "outdated"
+
+
+def same_content(a: Path, b: Path) -> bool:
+    """Compare files or folders. Ignore line endings and Python caches."""
+    if a.is_dir() != b.is_dir():
+        return False
+    if a.is_file():
+        return a.read_bytes().replace(b"\r\n", b"\n") == b.read_bytes().replace(b"\r\n", b"\n")
+
+    def files(root: Path) -> set[Path]:
+        return {p.relative_to(root) for p in root.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+
+    names = files(a)
+    return names == files(b) and all(same_content(a / name, b / name) for name in names)
+
+
+def run_check(*, root: Path = ROOT, home: Path | None = None, runtime: str = "all") -> int:
+    """Report rules and skills that a runtime does not have, or has in an old version. Write nothing."""
+    targets = runtime_targets(home or Path.home())
+    problems = 0
+    for rt in RUNTIMES if runtime == "all" else (runtime,):
+        skills_dst, rules_dst, _ = targets[rt]
+        entries = [(root / "AGENTS.md", rules_dst)]
+        entries += [(skill, skills_dst / skill.name) for skill in collect_skills(root / ".agents" / "skills")]
+        states = [(dst, install_state(src, dst)) for src, dst in entries]
+        print(f"=== {rt} ===")
+        if runtime == "all" and all(state == "missing" for _, state in states):
+            print("[not set up]")
+            continue
+        bad = [(dst, state) for dst, state in states if state in ("missing", "outdated")]
+        for dst, state in bad:
+            print(f"[{state}] {dst}")
+        if not bad:
+            print("[ok]")
+        problems += len(bad)
+    return 1 if problems else 0
+
+
 def run_install(
     *,
     root: Path = ROOT,
@@ -232,6 +277,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--runtime", choices=("all", *RUNTIMES), default="all", help="Target runtime (default: all)")
     parser.add_argument("--mode", choices=("link", "copy"), default="link", help="Install mode (default: link)")
     parser.add_argument("--dry-run", action="store_true", help="Print planned actions without writing")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Report missing or outdated rules and skills without writing. Exit code 1 if there are any",
+    )
     parser.add_argument("--force", action="store_true", help="Overwrite existing non-link files or directories")
     parser.add_argument(
         "--project",
@@ -245,6 +295,8 @@ def main(argv: list[str] | None = None) -> int:
         help="Install --project agents/skills directly into <target>/.agents instead of user home",
     )
     args = parser.parse_args(argv)
+    if args.check:
+        return run_check(runtime=args.runtime)
     return run_install(
         runtime=args.runtime,
         mode=args.mode,

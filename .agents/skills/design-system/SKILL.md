@@ -50,6 +50,8 @@ node scripts/generate-tokens.cjs --config tokens.json -o tokens.css
 node scripts/validate-tokens.cjs --dir src/
 ```
 
+The validator finds raw colors and sizes only. It does not find undefined tokens, font weights, line heights, or animation times. If the repository has its own token tests, run and extend those tests instead.
+
 ## References
 
 | Topic | File |

@@ -177,6 +177,46 @@ class TestSecurityReviewPassiveChecks(unittest.TestCase):
             self.assertEqual(summary["files_skipped_size"], 1)
             self.assertEqual(summary["total_findings"], 0)
 
+    def _scan(self, files: dict[str, str], *args: str) -> dict:
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, text in files.items():
+                path = Path(tmp) / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            proc = run_cli("--target", tmp, "--skip-external", "--format", "json", *args)
+            self.assertIn(proc.returncode, (0, 1), msg=proc.stderr)
+            return json.loads(proc.stdout)
+
+    def test_names_source_files_over_the_size_limit(self) -> None:
+        files = {"src/app.ts": "// x\n" * 500, "notes.txt": "x" * 2048}
+        summary = self._scan(files, "--max-file-kb", "1")["summary"]
+        self.assertEqual(summary["files_skipped_size"], 2)
+        self.assertEqual(summary["source_files_skipped_size"], ["src/app.ts"])
+
+    def test_flags_write_access_for_a_whole_workflow_only(self) -> None:
+        jobs = "jobs:\n  build:\n    permissions:\n      contents: write\n    runs-on: ubuntu-latest\n"
+        payload = self._scan({
+            ".github/workflows/wide.yml": "on: push\n\npermissions:\n  pages: write\n  contents: write\n\n" + jobs,
+            ".github/workflows/all.yml": "on: push\npermissions: write-all\n" + jobs,
+            ".github/workflows/safe.yml": "on: push\npermissions:\n  contents: read\n\n" + jobs,
+            "docs/wide.yml": "permissions:\n  contents: write\n",
+        })
+        found = [(f["file"], f["line"]) for f in payload["findings"] if f["rule_id"] == "ci-workflow-wide-write"]
+        self.assertEqual(found, [(".github/workflows/all.yml", 2), (".github/workflows/wide.yml", 3)])
+
+    def test_flags_npx_tools_without_a_fixed_version(self) -> None:
+        def server(package: str) -> str:
+            return json.dumps({"mcpServers": {"a": {"command": "npx", "args": ["-y", package, "serve"]}}}, indent=2)
+
+        payload = self._scan({
+            "none.json": server("@scope/tool"),
+            "latest.json": server("tool@latest"),
+            "pinned.json": server("@scope/tool@1.2.3"),
+            "run.sh": "npx -y tool run\nnpx --yes @scope/tool@2.0.1 run\n# npx -y comment\n",
+        })
+        found = [(f["file"], f["evidence"]) for f in payload["findings"] if f["rule_id"] == "supply-chain-unpinned-npx"]
+        self.assertEqual(found, [("latest.json", "tool"), ("none.json", "@scope/tool"), ("run.sh", "tool")])
+
     def test_enforces_max_findings_truncation_transparency(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

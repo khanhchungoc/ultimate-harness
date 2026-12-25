@@ -28,7 +28,7 @@ Load **only** the reference file(s) matching the code being designed, changed, o
 
 ## Boundaries
 
-- **Visual design, styling, tokens, and motion are out of scope.** Defer visual hierarchy, component styling, design tokens, CSS architecture, and UI animations to `ui-ux-pro-max`, `ui-styling`, `design-system`, `design`, and `motion`. Only frontend *engineering* concerns (state ownership, async races, semantic accessibility, browser security, lifecycle/performance hygiene) belong in `references/web-frontend.md`.
+- **Visual design, styling, tokens, and motion are out of scope.** Defer visual hierarchy, component styling, design tokens, CSS architecture, and UI animations to `ui-ux-pro-max`, `ui-styling`, `design-system`, `design`, and `motion`. Only frontend *engineering* concerns (state ownership, async races, reuse of UI parts, semantic accessibility, browser security, lifecycle/performance hygiene) belong in `references/web-frontend.md`.
 - **Do not duplicate repository or global rules.** Treat repo-specific conventions and contracts as authoritative where they narrow or override a general default.
 
 ## Failure Handling
