@@ -74,10 +74,8 @@ Query these files in the `detective-wifey` repo on demand:
    ```bash
    python .agents/skills/develop-virtual-app/scripts/validate_app_design.py --app-id <appId> --component src/apps/<appId>/<AppName>App.tsx
    ```
-3. Add or update the app's vertical-slice tests (skip unimplemented stub apps):
-   - Unit tests: `src/apps/<appId>/*.test.{ts,tsx}`
-   - E2E slice: `e2e/<appId>.spec.ts` covering navigation and 380ms long-press evidence pinning
-4. Run the test cadence from `frontend-game-developer.md` and check touch targets (`>= 44x44px`) and transition latency (`< 100ms`).
+3. Follow the Verify stages in `frontend-game-developer.md`. For a new app, add one Playwright test that covers navigation and 380ms long-press evidence pinning.
+4. Check touch targets (`>= 44x44px`) and transition latency (`< 100ms`).
 
 ## Conditional Branching & Fallbacks
 

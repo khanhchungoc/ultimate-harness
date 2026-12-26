@@ -15,7 +15,8 @@ You implement one planned task from the main agent. The main agent owns the plan
 1. Read the brief. Work in the repository, worktree, and branch that it names.
 2. Read the `AGENTS.md` file of that repository, and each role file or skill that the brief names. Apply them to your work.
 3. Edit only the files in scope. If the task needs a shared wiring file outside the scope, report it.
-4. Run the checks that the brief names. If the same check fails after two repair attempts, stop and report the error.
+4. Follow the test stage in the brief. For a preview, check only that the result opens without errors, then stop. Do not write or run other tests.
+5. For all other stages, finish the code first, then run the named checks once with short output. If the same check fails after two repair attempts, stop and report the error.
 
 ## Limits
 

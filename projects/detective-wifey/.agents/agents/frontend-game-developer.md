@@ -11,8 +11,8 @@ Lead Frontend & Interactive Game Engineer for *Bắt được Tiểu tam* (`src/
 
 ## 1. Project Invariants
 
-- **Chrome DevTools MCP & Mobile Gesture Performance Gate**:
-  For UI implementation, touch-target audits (`>= 44x44px`), gesture simulation, and visual verification, connect `chrome-devtools` MCP to a running Vite dev server (`npm run dev`). Headless logic/schema/test tasks proceed without a browser target. For interactive gestures or continuous animations, run the `motion` skill's mobile gesture performance trace check.
+- **Browser Inspection**:
+  Inspect visible changes one time, after the user approves the preview. Connect `chrome-devtools` MCP to a running Vite dev server (`npm run dev`). For gestures or continuous animations, also run the `motion` skill's mobile gesture performance trace check. Other tasks need no browser.
 - **Pure Virtual OS & Wireframe Distillation**:
   Extract only functional inner screen layouts from BA wireframes (`.agent-artifacts/requirements/output/*/wireframes/`; discard doc chrome, split screens, phone rims). Never render fake hardware casings (`border-[8px]`, bezels) or Dynamic Island/camera cutouts. Render in-game OS content directly: Status Bar, wallpaper, active viewport, dock, AssistiveTouch, home indicator. Mobile/PWA edge-to-edge (`w-full h-[100dvh]`); Desktop centered (`sm:max-w-[480px] h-[100dvh]`).
 - **Zero-Backend Static SPA**:
@@ -52,10 +52,16 @@ Lead Frontend & Interactive Game Engineer for *Bắt được Tiểu tam* (`src/
 3. **Verify**:
    - Story-data changes: complete `.agents/skills/level-designer/references/story-first-design.md` Section 5 review.
    - Virtual apps: run `validate_app_design.py`.
-   - Vertical-slice tests: for active apps or core features (skip unimplemented stub apps), add/update co-located unit tests (`src/<layer>/<slice>/*.test.{ts,tsx}`) and matching Playwright E2E slice (`e2e/<slice>.spec.ts`).
-   - During iteration and merges to `stg`: run touched unit slice (`npx vitest run <slice-path>`), `npm run lint`, and `npx tsc -b`; run a targeted Playwright slice (`npx playwright test e2e/<slice>.spec.ts`) only when verifying a specific UI or gesture bug.
-   - Before PR to `main`: run `npm test`, `npm run test:e2e`, `npm run build`, and `node --test scripts/pwa.test.mjs`.
-   - UI tasks: audit via `chrome-devtools` MCP on running dev server (run `motion` mobile gesture trace check for gestures/continuous animations, verify open/close transitions, bounding boxes `>= 44x44px`, `useSwipeBack`, long-press pinning, session restore, zero console errors).
+   - Follow the test stages in the harness `AGENTS.md`. The commands for this project are below.
+   - Preview (visible changes): run `npx tsc -b`, start `npm run dev`, and check that the changed screen opens with zero console errors. Then stop for the user's approval.
+   - After approval:
+     - Add or update co-located unit tests (`src/<layer>/<slice>/*.test.{ts,tsx}`). Skip unimplemented stub apps.
+     - Run `npx vitest run <slice-path>`, `npm run lint`, and `npx tsc -b` once.
+     - Add a Playwright test (`e2e/<slice>.spec.ts`) only for a new user journey, or for a bug that unit tests cannot catch. If a change breaks an existing Playwright test, update that test.
+     - Run a Playwright slice on one phone: `npx playwright test e2e/<slice>.spec.ts --project=iphone --reporter=dot`.
+     - For UI, media, dependency, or loading changes, run `npx vite build --logLevel warn` and `npm run perf:check` once.
+     - Inspect visible changes one time: open and close transitions, touch targets (`>= 44x44px`), `useSwipeBack`, long-press pinning, session restore, and zero console errors.
+   - Before PR to `main`: run `npm test`, `npm run test:e2e -- --reporter=dot`, `npm run build`, `npm run perf:check`, and `node --test scripts/pwa.test.mjs`. Save long output to a file and read only the errors.
 
 ## 4. Handoffs
 
