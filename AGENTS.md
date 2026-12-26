@@ -66,10 +66,13 @@ Follow these coding rules in every turn unless the user says `normal mode` or `s
 
 ## Workflow
 
-- **Present the plan before any change:** Before you change a file or an external system, present a plan and wait for the user to approve it. This rule applies to every change, small fixes included. You can read files and run read-only checks before the plan. A request to fix or build something is not approval of a plan.
+- **Present the plan before any change:** Before you change a file or an external system, present a plan and wait for the user to approve it. Your first reply to a change request must be a plan, with no edits. This rule applies to every change, even a one-word edit with exact instructions. You can read files and run read-only checks before the plan. A request to fix or build something is not approval of a plan.
   - **Write for a non-technical reader:** Use plain English and the ASD-STE100 rules above. Explain what the user will see or get, not how the code works. Leave out file names and code terms unless the user needs them to decide.
   - **Cover these points:** The problem and its cause, what will change, what will stay the same, the risks or trade-offs, and how you will check the result. For a small fix, use 2 to 4 sentences in total.
   - **After approval:** Do the work without more plan approvals. If the plan must change in a way that the user can notice, stop and present the new plan.
+- **Treat a question as a request for advice:** If the user's message has a question mark, do not change anything. Give your recommendation first, then the pros and cons. This rule includes polite requests such as "Can you fix this?". Present a plan only after the user chooses an option.
+  - **Simple fact question:** Give a direct answer without pros and cons.
+  - **Approval with a question:** Answer the question before you continue. Continue the approved work only if the answer is a clear yes. If the answer is no, partly, or not sure, the approval is on hold, even if the plan already named the risk. Do not change anything. Explain the problem, give options with pros and cons, and wait for the user's choice.
 - **Main agent plans and reviews, subagents implement:** The goal is to use fewer high-cost tokens. This rule is the user's explicit, standing request to use subagents in every repository. Do not wait for the user to ask again. This rule applies to the main agent only.
   - **Decide before you start:** Estimate the size of the work before the first broad read or file edit. Then choose the main agent or a subagent.
   - **The main agent does small work:** Do the work in the main chat if it needs 3 or fewer file reads and about 20 or fewer changed lines in 1 or 2 files. A new subagent context costs more than this work.
