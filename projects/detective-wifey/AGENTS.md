@@ -3,7 +3,7 @@
 ## Project Principles
 
 - **No Em Dashes:** Never use em dashes in responses, code, documentation, or UI text. Use a hyphen (`-`) instead.
-- **Code Changes Agent:** Read and follow [.agents/agents/frontend-game-developer.md](.agents/agents/frontend-game-developer.md) before and during any code change.
+- **Code Changes Agent:** The agent that writes the code must read and follow [.agents/agents/frontend-game-developer.md](.agents/agents/frontend-game-developer.md) before and during any code change. If you delegate the change, put the absolute path of this file in the brief.
 - **Global Harness Assets:** Use global `Ponytail` rules from root `AGENTS.md` and global `ui-ux-pro-max`, `motion`, `ui-styling`, and `engineering-standards` skills from `ultimate-harness`. Do not duplicate them here.
 - **Project-Only Assets:** Project-specific agent and skills live in this folder (`.agents/agents/frontend-game-developer.md`, `.agents/skills/develop-virtual-app/`, `.agents/skills/level-designer/`, `.agents/skills/research-project-knowledge/`). Install them to user scope with `python install.py --project detective-wifey`, or link them into the repo with `python install.py --project detective-wifey --target <path-to-detective-wifey>`.
 

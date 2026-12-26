@@ -39,6 +39,25 @@ class TestInstall(unittest.TestCase):
             self.assertFalse((home / ".claude" / "agents" / "fe-dev.md").exists())
             self.assertFalse((home / ".claude" / "projects").exists())
 
+    def test_global_agents_install_and_check_for_claude_only(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "harness"
+            home = Path(tmp) / "home"
+            self._create_harness(root)
+            install.run_install(root=root, home=home, mode="copy")
+            self.assertEqual(install.run_check(root=root, home=home), 0)
+
+            agents = root / ".claude" / "agents"
+            agents.mkdir(parents=True)
+            (agents / "worker.md").write_text("---\nname: worker\n---\n", encoding="utf-8")
+            self.assertEqual(install.run_check(root=root, home=home, runtime="claude"), 1)
+            self.assertEqual(install.run_check(root=root, home=home, runtime="gemini"), 0)
+
+            install.run_install(root=root, home=home, mode="copy")
+            self.assertEqual(install.run_check(root=root, home=home), 0)
+            self.assertTrue((home / ".claude" / "agents" / "worker.md").is_file())
+            self.assertFalse((home / ".gemini" / "agents" / "worker.md").exists())
+
     def test_check_reports_missing_and_outdated_entries_without_writing(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "harness"

@@ -66,22 +66,27 @@ Follow these coding rules in every turn unless the user says `normal mode` or `s
 
 ## Workflow
 
-- **Subagent delegation (keep orchestrator context small):** High-cost orchestrators (such as `Neon` or `Opus`) keep their context lean by delegating heavy reads, verbose logs, and bounded edits to cheaper subagents. Dispatch a subagent when any of these triggers apply:
-  - **Parallel work:** Two or more independent chunks can run at the same time.
-  - **Broad research:** A task requires searching across multiple modules, reading 4 or more files, or scanning long logs. Return only the file paths, symbols, and facts needed by the orchestrator.
-  - **Bounded edits or tests:** A task has a clear contract for isolated files, tests, docs, or multi-file refactors, especially after the orchestrator has already accumulated prior turns in the session.
-  - **Fresh-eyes review or verification:** Diff reviews, lint checks, or test runs whose raw logs would bloat the orchestrator's context.
-  - **Keep in the orchestrator:** Architecture decisions, ambiguous requirements, shared wiring files, and tiny single-file edits where the orchestrator already holds the file.
-- **Subagent type and model routing:** Pick the matching subagent type and cheaper model tier for each delegated task (when the runtime allows selecting a tier):
-  - **Read-only research or log scanning:** Use a read-only research subagent (`research` in Antigravity, `Explore` in Claude) on a fast, low-cost tier (`flash` / `Hydrogen - medium` / `Haiku`).
-  - **Isolated implementation, tests, or diff review:** Use an editing subagent (`self` in Antigravity, general worker in Claude) on a mid-cost tier (`flash` / `Hydrogen - medium` / `Sonnet 5.5 - medium`).
-  - **Live UI or web verification:** Use the browser subagent (`browser` in Antigravity) on `flash`.
-  - **Project-specific custom agent:** Use a repo's custom agent (such as `frontend-game-developer` in `detective-wifey`) when project rules require it.
+- **Present the plan before any change:** Before you change a file or an external system, present a plan and wait for the user to approve it. This rule applies to every change, small fixes included. You can read files and run read-only checks before the plan. A request to fix or build something is not approval of a plan.
+  - **Write for a non-technical reader:** Use plain English and the ASD-STE100 rules above. Explain what the user will see or get, not how the code works. Leave out file names and code terms unless the user needs them to decide.
+  - **Cover these points:** The problem and its cause, what will change, what will stay the same, the risks or trade-offs, and how you will check the result. For a small fix, use 2 to 4 sentences in total.
+  - **After approval:** Do the work without more plan approvals. If the plan must change in a way that the user can notice, stop and present the new plan.
+- **Main agent plans and reviews, subagents implement:** The goal is to use fewer high-cost tokens. This rule is the user's explicit, standing request to use subagents in every repository. Do not wait for the user to ask again. This rule applies to the main agent only.
+  - **Decide before you start:** Estimate the size of the work before the first broad read or file edit. Then choose the main agent or a subagent.
+  - **The main agent does small work:** Do the work in the main chat if it needs 3 or fewer file reads and about 20 or fewer changed lines in 1 or 2 files. A new subagent context costs more than this work.
+  - **Subagents do larger work:** Delegate broad research, long logs, and all edits above the small-work limit. Do not keep an edit only because you already read the file.
+  - **The main agent always keeps:** The plan, architecture decisions, unclear requirements, shared wiring files, the final review, and the user conversation.
+  - **Write a complete brief:** Give the goal, repository path, branch, files in scope, decisions, relevant facts, role files or skills to read, and checks to run. The subagent does not see the chat.
+  - **Limit the number of contexts:** Use one implementer for one connected task. Start parallel implementers only for independent work. Send review fixes to the same implementer when the runtime supports it.
+- **Subagent type and model:** Use the lowest-cost model that can do the task. If the runtime cannot select a model or start a subagent, tell the user in one line and continue in the main chat.
+  - **Read-only research or logs:** `Explore` with `haiku` in Claude, `research` with `flash` in Antigravity, or a `Helium` or `Hydrogen - medium` subagent in other runtimes.
+  - **Implementation and tests:** `implementer` in Claude, `self` with `flash` in Antigravity, or a `Helium` or `Hydrogen - medium` subagent in other runtimes. If `implementer` is not available in Claude, use `general-purpose` with `sonnet`.
+  - **Live UI or web verification:** `browser` with `flash` in Antigravity, or the implementation subagent in other runtimes.
+  - **Project role files:** If a repository has a role file for the task, put its absolute path in the brief. The subagent reads it, so the role does not need a separate installation.
 - **Subagent depth cap = 1:** Subagents operate as leaf workers only and must never spawn further subagents. State this limit explicitly in every worker prompt.
 - **Shared-file withholding:** Workers must edit only isolated, disjoint files for their assigned slice. Withhold shared wiring, registries, barrel exports, and root config files from workers. The main agent integrates shared files and removes duplicate code across workers.
 - **Interface contract before parallel split:** Before you dispatch parallel workers across coupled layers (such as CSS and JS, or producer and consumer), pin the exact shared interface in every worker prompt (DOM IDs, CSS class names, data keys, or function signatures). Otherwise, keep tightly coupled CSS and JS in one worker.
 - **Separate worktree and branch from the integration branch:** Before the first file edit in any repo, check the current branch and worktrees (`git status -sb` and `git worktree list`). Never edit directly on `main`, `stg`, or an unrelated feature branch. Always fetch the latest `origin/stg` if the repo has a `stg` branch, otherwise fetch `origin/main`. Never branch from local branches. Create a dedicated `git worktree` and feature branch from that remote branch so parallel chats stay isolated and can preview on separate ports. Skip creating a new worktree only if the session is already inside a dedicated worktree branched from that integration branch. Give each independent subagent task its own branch and worktree from that integration branch (or disjoint files on one feature branch when the runtime shares one workspace).
-- **Review subagent work:** After subagents finish, the main agent must review all code changes against the task scope.
+- **Review subagent work:** After subagents finish, the main agent must review all code changes against the task scope. Review the diff first. Read a full file only if the diff is not sufficient.
 - **Test ownership:** After all subagents finish code changes, the main agent decides whether tests run in the subagents or in the main agent, based on whether the tasks touch related features.
 - **PR and merge confirmation:** When the task is complete and no open questions remain, report the changes and ask the user to confirm first. After confirmation, check whether GitHub CLI (`gh`) is installed and authenticated (`gh auth status`):
   - **If `gh` is available:** Push the branch, open a PR to the integration branch (`origin/stg` if present, otherwise `origin/main`), resolve merge conflicts, and merge with `gh pr merge <pr> --merge`. Omit `--delete-branch` on single-branch clones to avoid local checkout failures.

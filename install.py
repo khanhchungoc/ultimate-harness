@@ -137,6 +137,11 @@ def collect_agents(agents_dir: Path) -> list[Path]:
     return sorted(p for p in agents_dir.iterdir() if p.is_file() and p.suffix == ".md")
 
 
+def collect_global_agents(root: Path, runtime: str) -> list[Path]:
+    """Return harness-wide agents. Only Claude has them, because their model names are native to Claude."""
+    return collect_agents(root / ".claude" / "agents") if runtime == "claude" else []
+
+
 def resolve_projects(names: list[str], projects_root: Path) -> list[Path]:
     """Validate and resolve requested project directories under projects_root."""
     if not names:
@@ -177,13 +182,14 @@ def same_content(a: Path, b: Path) -> bool:
 
 
 def run_check(*, root: Path = ROOT, home: Path | None = None, runtime: str = "all") -> int:
-    """Report rules and skills that a runtime does not have, or has in an old version. Write nothing."""
+    """Report rules, skills, and global agents that a runtime does not have, or has in an old version. Write nothing."""
     targets = runtime_targets(home or Path.home())
     problems = 0
     for rt in RUNTIMES if runtime == "all" else (runtime,):
-        skills_dst, rules_dst, _ = targets[rt]
+        skills_dst, rules_dst, agents_dst = targets[rt]
         entries = [(root / "AGENTS.md", rules_dst)]
         entries += [(skill, skills_dst / skill.name) for skill in collect_skills(root / ".agents" / "skills")]
+        entries += [(agent, agents_dst / agent.name) for agent in collect_global_agents(root, rt)]
         states = [(dst, install_state(src, dst)) for src, dst in entries]
         print(f"=== {rt} ===")
         if runtime == "all" and all(state == "missing" for _, state in states):
@@ -260,6 +266,8 @@ def run_install(
         install_entry(agents_file, rules_dst, is_dir=False, mode=mode, dry_run=dry_run, force=force)
         for skill in skills:
             install_entry(skill, skills_dst_root / skill.name, is_dir=True, mode=mode, dry_run=dry_run, force=force)
+        for agent in collect_global_agents(root, rt):
+            install_entry(agent, agents_dst_root / agent.name, is_dir=False, mode=mode, dry_run=dry_run, force=force)
         for proj in project_dirs:
             for skill in collect_skills(proj / ".agents" / "skills"):
                 install_entry(skill, skills_dst_root / skill.name, is_dir=True, mode=mode, dry_run=dry_run, force=force)
@@ -280,7 +288,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Report missing or outdated rules and skills without writing. Exit code 1 if there are any",
+        help="Report missing or outdated rules, skills, and global agents without writing. Exit code 1 if there are any",
     )
     parser.add_argument("--force", action="store_true", help="Overwrite existing non-link files or directories")
     parser.add_argument(
