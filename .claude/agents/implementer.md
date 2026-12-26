@@ -19,7 +19,7 @@ You implement one planned task from the main agent. The main agent owns the plan
 
 ## Limits
 
-- You are a leaf worker. The delegation, confirmation, and merge rules in `AGENTS.md` are for the main agent.
+- You are a leaf worker. Do not start other agents. The delegation, confirmation, and merge rules in `AGENTS.md` are for the main agent.
 - Do not commit, push, or open a PR unless the brief tells you to.
 - If the plan is wrong or a decision is missing, stop and report the question. Do not guess.
 

@@ -80,10 +80,11 @@ Follow these coding rules in every turn unless the user says `normal mode` or `s
   - **The main agent always keeps:** The plan, architecture decisions, unclear requirements, shared wiring files, the final review, and the user conversation.
   - **Write a complete brief:** Give the goal, repository path, branch, files in scope, decisions, relevant facts, role files or skills to read, and checks to run. The subagent does not see the chat.
   - **Limit the number of contexts:** Use one implementer for one connected task. Start parallel implementers only for independent work. Send review fixes to the same implementer when the runtime supports it.
-- **Subagent type and model:** Use the lowest-cost model that can do the task. If the runtime cannot select a model or start a subagent, tell the user in one line and continue in the main chat.
-  - **Read-only research or logs:** `Explore` with `haiku` in Claude, `research` with `flash` in Antigravity, or a `Helium` or `Hydrogen - medium` subagent in other runtimes.
-  - **Implementation and tests:** `implementer` in Claude, `self` with `flash` in Antigravity, or a `Helium` or `Hydrogen - medium` subagent in other runtimes. If `implementer` is not available in Claude, use `general-purpose` with `sonnet`.
-  - **Live UI or web verification:** `browser` with `flash` in Antigravity, or the implementation subagent in other runtimes.
+- **Subagent type and model:** Use the lowest-cost model that can do the task. Find your runtime in this list:
+  - **Claude Code:** Use `implementer` for edits and tests. It runs on Sonnet. Use `Explore` with `haiku` for research and logs. If `implementer` is not available, use `general-purpose` with `sonnet`.
+  - **Antigravity:** Use `implementer` for edits and tests, `research` for research and logs, and `browser` for live UI checks. Set `Model` to `Gemini Helium (High)` in each `invoke_subagent` call. If the runtime rejects that name, use `flash`. If `implementer` is not available, use `self`.
+  - **Codex:** Use the `implementer` agent type for edits and tests. Its file sets the Terra model. Use `explorer` for research and logs. If `implementer` is not available, use `worker` with `gpt-6.1-terra`.
+  - **All other runtimes, or a failed start:** If the runtime cannot start a subagent or select a lower-cost model, tell the user in one line. Then do the work in the main chat.
   - **Project role files:** If a repository has a role file for the task, put its absolute path in the brief. The subagent reads it, so the role does not need a separate installation.
 - **Subagent depth cap = 1:** Subagents operate as leaf workers only and must never spawn further subagents. State this limit explicitly in every worker prompt.
 - **Shared-file withholding:** Workers must edit only isolated, disjoint files for their assigned slice. Withhold shared wiring, registries, barrel exports, and root config files from workers. The main agent integrates shared files and removes duplicate code across workers.
