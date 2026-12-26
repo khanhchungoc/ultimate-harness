@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
+import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 import install
+import install_hooks
 
 
 class TestInstall(unittest.TestCase):
@@ -219,6 +223,119 @@ class TestInstall(unittest.TestCase):
             self._create_harness(root)
             self.assertEqual(install.run_install(root=root, projects=["missing"]), 2)
             self.assertEqual(install.run_install(root=root, target=Path(tmp)), 2)
+
+
+class TestInstallHooks(unittest.TestCase):
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.root = self.tmp / "harness"
+        self.home = self.tmp / "home"
+        (self.root / "hooks").mkdir(parents=True)
+        (self.root / "AGENTS.md").write_text("# Global rules\n", encoding="utf-8")
+        (self.root / "hooks" / "ui_check.py").write_text("pass\n", encoding="utf-8")
+
+    def install(self, **kwargs) -> str:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(install.run_install(root=self.root, home=self.home, mode="copy", **kwargs), 0)
+        return out.getvalue()
+
+    def check(self, runtime: str = "all") -> tuple[int, str]:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = install.run_check(root=self.root, home=self.home, runtime=runtime)
+        return code, out.getvalue()
+
+    def settings(self, runtime: str) -> Path:
+        return install_hooks.settings_path(self.home, runtime)
+
+    def read(self, runtime: str) -> dict:
+        return json.loads(self.settings(runtime).read_text(encoding="utf-8"))
+
+    def test_registers_each_runtime_and_is_idempotent(self) -> None:
+        self.assertIn("Run /hooks in Codex", self.install())
+        script = self.home / ".agents" / "hooks" / "ui_check.py"
+        self.assertTrue(script.is_file())
+        claude = self.read("claude")["hooks"]["PostToolUse"][0]
+        self.assertEqual(claude["matcher"], "Edit|Write|MultiEdit")
+        self.assertIn(f'"{script.as_posix()}" --runtime claude', claude["hooks"][0]["command"])
+        self.assertEqual(self.read("codex")["hooks"]["PostToolUse"][0]["matcher"], "apply_patch|Edit|Write")
+        antigravity = self.read("antigravity")["ultimate-harness-ui-check"]
+        self.assertIn("--event pre-invocation", antigravity["PreInvocation"][0]["command"])
+        copilot = self.read("copilot")
+        self.assertEqual(copilot["version"], 1)
+        self.assertEqual(copilot["hooks"]["postToolUse"][0]["timeoutSec"], 10)
+        self.assertFalse((self.home / ".copilot" / "skills").exists())
+        self.assertFalse((self.home / ".gemini" / "settings.json").exists())
+        self.assertFalse((self.home / ".kiro" / "hooks").exists())
+
+        runtimes = install_hooks.HOOK_RUNTIMES
+        before = {rt: (self.settings(rt).read_bytes(), self.settings(rt).stat().st_mtime_ns) for rt in runtimes}
+        self.install()
+        after = {rt: (self.settings(rt).read_bytes(), self.settings(rt).stat().st_mtime_ns) for rt in runtimes}
+        self.assertEqual(before, after)
+        self.assertEqual(self.check()[0], 0)
+
+    def test_merge_keeps_other_settings_and_hooks_and_symlink(self) -> None:
+        codegraph = {"hooks": [{"type": "command", "command": "codegraph prompt-hook"}]}
+        other = {"matcher": "Edit|Write", "hooks": [{"type": "command", "command": "format.sh"}]}
+        real = self.tmp / "dotfiles.json"
+        real.write_text(
+            json.dumps({"model": "x", "hooks": {"UserPromptSubmit": [codegraph], "PostToolUse": [other]}}),
+            encoding="utf-8",
+        )
+        path = self.settings("claude")
+        path.parent.mkdir(parents=True)
+        path.symlink_to(real)
+
+        self.install(runtime="claude")
+        data = self.read("claude")
+        self.assertTrue(path.is_symlink())
+        self.assertEqual(list(data), ["model", "hooks"])
+        self.assertEqual(data["hooks"]["UserPromptSubmit"], [codegraph])
+        self.assertEqual(data["hooks"]["PostToolUse"][0], other)
+        self.assertEqual(len(data["hooks"]["PostToolUse"]), 2)
+
+        # An old entry of ours is updated in place.
+        data["hooks"]["PostToolUse"][1]["hooks"][0]["command"] = "python old/ui_check.py"
+        real.write_text(json.dumps(data), encoding="utf-8")
+        code, out = self.check("claude")
+        self.assertEqual(code, 1)
+        self.assertIn(f"[outdated] {path}", out)
+        self.install(runtime="claude")
+        self.assertEqual(len(self.read("claude")["hooks"]["PostToolUse"]), 2)
+        self.assertEqual(self.check("claude")[0], 0)
+
+    def test_invalid_or_unexpected_files_stay_untouched(self) -> None:
+        path = self.settings("claude")
+        path.parent.mkdir(parents=True)
+        for text in ("{ // comment\n}", "[]", '{"hooks": []}', '{"hooks": {"PostToolUse": {}}}'):
+            path.write_text(text, encoding="utf-8")
+            self.assertIn(f"[skip] {path}", self.install(runtime="claude", force=True))
+            self.assertEqual(path.read_text(encoding="utf-8"), text)
+
+    def test_dry_run_writes_nothing_and_check_states(self) -> None:
+        self.assertIn("[dry-run:register]", self.install(dry_run=True))
+        self.assertFalse(self.home.exists())
+
+        code, out = self.check()
+        self.assertEqual(code, 0)
+        self.assertEqual(out.count("[not set up]"), len(install.RUNTIMES))
+        code, out = self.check("copilot")
+        self.assertEqual(code, 1)
+        self.assertEqual(out.count("[missing]"), 2)
+
+        # The shared script does not make another runtime count as set up.
+        self.install(runtime="copilot")
+        code, out = self.check()
+        self.assertEqual(code, 0)
+        self.assertIn("=== copilot ===\n[ok]", out)
+        self.assertIn("=== claude ===\n[not set up]", out)
+
+        (self.home / ".agents" / "hooks" / "ui_check.py").write_text("old\n", encoding="utf-8")
+        self.assertEqual(self.check("copilot")[0], 1)
 
 
 if __name__ == "__main__":

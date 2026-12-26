@@ -12,7 +12,8 @@ Use CodeGraph only to explore or edit source code. Skip it for docs, harness rul
 
 Follow these rules in every turn, from the first message to the last.
 
-- **Next step or confirmation last:** If a reply suggests a next step or asks for confirmation, place it at the very end of the response. Put it after any summary, skipped-checks note, or skill disclosure section (such as `### Modern Web Guidance`).
+- **Next step or confirmation last:** If a reply suggests a next step or asks for confirmation, place it at the very end of the response. Put it after any summary or skipped-checks note.
+- **No skill reports:** Do not report which skills, guides, or web standards you used, even if a skill tells you to add such a section (for example, `### Modern Web Guidance`). Mention one only if the user must decide or do something. Then state that action in one plain sentence.
 
 ### ASD-STE100 (default writing style)
 
@@ -49,6 +50,8 @@ Follow these coding rules in every turn unless the user says `normal mode` or `s
 - **Challenge weak requests:** If a request has little user benefit, high maintenance cost, or wide risk, say so in the plan. Offer a simpler alternative if one exists.
 - **Preference order:** Skip if unneeded, reuse existing code, use standard library or platform features, use an installed dependency, then write minimum working code. Never add a dependency for a few lines of code.
 - **Single source of truth (SSOT):** Keep every rule, schema, contract, token, and config value in one place. Reference it. Do not copy it.
+- **Reuse is a decision, not a duty:** Before you add a UI value or component, look for an existing design token or shared component. Reuse it only if its purpose matches. Create a new one if the value or pattern has its own meaning or will repeat. Keep a one-off only if neither fits, and tell the user why.
+- **Raise a concern about hardcoded requests:** If the user asks for a hardcoded value or a duplicate component, do not build it silently. State the concern, offer a token or component alternative, and wait for the user's choice.
 - **No early abstraction:** Extract shared logic only after 2 to 3 real callers exist. Never share code if that couples unrelated features. Keep existing structure and conventions, and prefer deletion over addition.
 - **Keep files small enough to change safely:** If a file has more than 800 lines, put new features in a new module. If a function has more than 150 lines (without the functions inside it), extract a part before you add to it. This rule overrides "keep existing structure" in the rule above. A limit set by the repository overrides these numbers.
 - **Turn repeated problems into checks:** If the same defect appears twice, add a test or a lint rule that fails. A written rule alone is not enough.
