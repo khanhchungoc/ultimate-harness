@@ -15,8 +15,8 @@
 - **Deterministic:** Produce the same layout and output for the same input. Never use randomness or time-based values.
 - **Validate at the edge:** Check input once at the boundary and fail loudly, then trust it inside.
 - **Verify commands:**
-  - **Iteration and merges to `stg`:** Run `npm run test:fast:changed`. Run one targeted E2E via `node dev/tests/run_e2e.mjs --only <id> --exact --section <sec>` only when you verify a specific UI behavior. Split multi-diagram UI changes into single-diagram slices or PRs.
-  - **PR to `main` (production):** Run changed-items E2E across `origin/main..origin/stg` (`npm run test:e2e:changed` or `npm run test:e2e`, plus `--perf` before releases) and check light/dark contrast. If `assets/` or page-assembly scripts changed, also run `python3 dev/tools/build_examples.py && python3 dev/tools/build_examples.py --check`.
+  - **Iteration and merges to `main`:** Run `npm run test:fast:changed`. Run one targeted E2E via `node dev/tests/run_e2e.mjs --only <id> --exact --section <sec>` only when you verify a specific UI behavior. Split multi-diagram UI changes into single-diagram slices or PRs.
+  - **Before a publish:** Run changed-items E2E across `<latest release tag>..origin/main` (`npm run test:e2e:changed` or `npm run test:e2e`, plus `--perf` before releases) and check light/dark contrast. If `assets/` or page-assembly scripts changed, also run `python3 dev/tools/build_examples.py && python3 dev/tools/build_examples.py --check`.
 - **Visual check before handoff:** For a new diagram type or major UI/CSS change, capture and inspect light and dark screenshots (plus key view and zoom modes) with `node dev/tools/capture_review.mjs --page <html-file> --themes light,dark` before handoff. DOM E2E assertions alone do not catch overlap, clipping, or hierarchy defects. Use versioned filenames (`_v2`, `_v3`) when you refresh screenshot preview artifacts to avoid viewer caching.
 - **No new dependencies:** Do not add dependencies without a stated reason. The skill must stay portable.
 
@@ -24,9 +24,11 @@
 
 Store implementation plans in `dev/plans/`. After all phases of a plan finish, mark the plan complete and move it to `dev/plans/archive/`.
 
-## Playground (GitHub Pages)
+## Release and playground (GitHub Pages)
 
-Both playgrounds deploy to the `gh-pages` branch automatically after `dev/tests/e2e/e2e_playground.mjs` passes. Do not publish by hand. Add each new diagram type to the playground in the same change (`blank.json`, `dev/playground/<type>.json`, `e2e_playground.mjs` `menuIds`, and folder).
+This repository has no `stg` branch. `main` is the integration branch. These rules override the global workflow and the `merge-and-release` skill. Both playgrounds deploy to the `gh-pages` branch after `dev/tests/e2e/e2e_playground.mjs` passes. Do not publish by hand. Add each new diagram type to the playground in the same change (`blank.json`, `dev/playground/<type>.json`, `e2e_playground.mjs` `menuIds`, and folder).
 
-- **Staging (`stg`):** `.github/workflows/playground-stg.yml` builds the playground and examples and publishes to `/stg/` at https://khanhchungoc.github.io/ultimate-diagraming-skill/stg/
-- **Production (`main`):** `.github/workflows/playground.yml` verifies signed-off `dev/samples/example-*.html` (`build_examples.py --check`, no regeneration), builds the playground, and publishes to `/` at https://khanhchungoc.github.io/ultimate-diagraming-skill/
+- **Test page:** https://khanhchungoc.github.io/ultimate-diagraming-skill/stg/ shows the current `main` (`playground-stg.yml`). A merge to `main` does not release.
+- **Live page:** https://khanhchungoc.github.io/ultimate-diagraming-skill/ shows the latest release tag (`playground.yml`).
+- **Publish:** Publish only when the user asks. Run `release.yml` on `main` with `bump` set to `patch`, `minor`, or `major`. It creates the version, the GitHub release, the npm package, and the live page.
+- **Release mark:** `release.yml` adds `bin/.released` to the npm package. Do not commit this file. Without it, and without `.git`, the installer runs the latest npm release.
