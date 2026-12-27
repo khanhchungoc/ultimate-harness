@@ -24,7 +24,13 @@
 
 ## Deployment (GitHub Pages)
 
-Both branches deploy through `.github/workflows/deploy.yml` (`build` matrix -> `package` -> `deploy` to `github-pages` environment):
+This repository has no `stg` branch. `main` is the integration branch. These rules override the global workflow and the `merge-and-release` skill.
 
-- **Staging (`stg`):** https://khanhchungoc.github.io/detective-wifey/stg/
-- **Production (`main`):** https://khanhchungoc.github.io/detective-wifey/
+`.github/workflows/deploy.yml` publishes one site:
+
+- **Test page:** https://khanhchungoc.github.io/detective-wifey/stg/ shows the current `main`. Each merge to `main` updates it.
+- **Live page:** https://khanhchungoc.github.io/detective-wifey/ shows the latest release tag (`vX.Y.Z`). A merge to `main` does not change it.
+
+- **Before a merge to `main`:** Run the fast tests for the touched area. Do not run the full browser suite.
+- **Publish:** Publish only when the user asks. Run the workflow on `main` with `publish` set to true and `bump` set to `patch`, `minor`, or `major`. The workflow runs the full browser suite, updates both pages, and creates the tag.
+- **Version:** The release tag is the only record of the live version. Do not change the version in `package.json` for a release.
