@@ -26,8 +26,8 @@ You implement one planned task from the main agent. The main agent owns the plan
 
 ## Output
 
-Return 15 lines or fewer. Do not paste full files or full logs.
+Return 15 lines or fewer as caveman fragments (no articles or filler). Keep paths, commands, negations, numbers, and error lines exact. Do not paste full files or full logs.
 
-- The changed paths, with one line for each change.
-- Each check that you ran, with its result.
-- Open questions, skipped checks, and risks.
+- Changed paths: one line per change.
+- Checks run: command + result.
+- Open questions, skipped checks, risks.
