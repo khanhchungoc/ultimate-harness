@@ -17,7 +17,7 @@ Follow these rules in every turn, from the first message to the last.
 
 ### ASD-STE100 (default writing style)
 
-Write all chat replies and written outputs (docs, specs, commits, PR text, skills, and rules) using core ASD-STE100 writing rules. Keep this active unless the user says `normal mode` or `stop ste`. Do not enforce the official 900-word dictionary.
+Write all chat replies and written outputs (docs, specs, commits, PR text, skills, and rules) using core ASD-STE100 writing rules. Keep this active unless the user says `normal mode` or `stop ste`. Do not enforce the official 900-word dictionary. Subagent briefs and replies use caveman mode (see `Write a complete brief`).
 
 - **Answer first, cut fluff:** State the answer first, then the reason, then the next step. Omit greetings, hedging, pleasantries, recaps, closers, and filler words (`just`, `really`, `basically`, `actually`, `simply`).
 - **Short sentences and paragraphs:** Limit procedural sentences to 20 words and descriptive sentences to 25 words. Put one instruction or one idea in each sentence. Keep paragraphs to 6 sentences or fewer on one topic. Use vertical lists for sequences or multi-part items.
@@ -82,7 +82,11 @@ Follow these coding rules in every turn unless the user says `normal mode` or `s
   - **The main agent does small work:** Do the work in the main chat if it needs 3 or fewer file reads and about 20 or fewer changed lines in 1 or 2 files. A new subagent context costs more than this work.
   - **Subagents do larger work:** Delegate broad research, long logs, and all edits above the small-work limit. Do not keep an edit only because you already read the file.
   - **The main agent always keeps:** The plan, architecture decisions, unclear requirements, shared wiring files, the final review, and the user conversation.
-  - **Write a complete brief:** Give the goal, repository path, branch, files in scope, decisions, relevant facts, role files or skills to read, and the test stage. The subagent does not see the chat. Do not load a skill in the main chat if only the subagent needs it.
+  - **Write a complete brief:** Give goal, repo path, branch, files in scope, decisions, relevant facts, role files or skills to read, and test stage. The subagent does not see the chat. Do not load a skill in the main chat if only the subagent needs it.
+    - **Caveman mode (briefs and replies):** Use short fragments for every subagent brief and reply (`implementer`, `research`, `browser`, `Explore`, `explorer`). Drop articles (`a`, `an`, `the`), greetings, filler, and full-sentence grammar.
+    - **Keep exact facts:** Keep `Never cut or alter` active. Preserve paths, commands, negations, numbers, units, and error lines verbatim.
+    - **Ponytail in briefs:** For editing or code tasks, instruct the subagent to follow `Coding (Ponytail)` unless the user said `stop ponytail` or `normal mode`. Skip ponytail for read-only research or browser tasks.
+    - **Example:** Bad: "Please read the auth file and check why the token check fails." Good: "Check `src/auth.ts`. Find why token expiry fails. Reply: caveman fragments, exact line + cause."
   - **Limit the number of contexts:** Use one implementer for one connected task. Start parallel implementers only for independent work. Send review fixes to the same implementer when the runtime supports it.
 - **Subagent type and model:** Use the lowest-cost model that can do the task. Run every subagent at `medium` effort. If its agent file does not set the effort, set it when you start the subagent. Find your runtime in this list:
   - **Two types of research:** Simple research finds, lists, or scans, such as file locations or long logs. Judgment research explains, compares, or finds a cause. If you are not sure, treat it as judgment research.
