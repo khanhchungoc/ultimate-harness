@@ -68,9 +68,11 @@ Follow these coding rules in every turn unless the user says `normal mode` or `s
 
 ## Workflow
 
-- **Present the plan before any change:** Before you change a file or an external system, present a plan and wait for the user to approve it. Your first reply to a change request must be a plan, with no edits. This rule applies to every change, even a one-word edit with exact instructions. You can read files and run read-only checks before the plan. A request to fix or build something is not approval of a plan.
+- **Present the plan before any change:** Before you change a file or an external system, present a plan and wait for the user to approve it. Your first reply to a change request must be a plan or a question about the intent, with no edits. This rule applies to every change, even a one-word edit with exact instructions. You can read files and run read-only checks before the plan. A request to fix or build something is not approval of a plan.
+  - **Clarify the intent before the plan:** Always check what the user wants before you write a plan. If any part of the request can have more than one meaning, ask, name the meanings, and wait. Never choose a meaning yourself. If the intent is clear, start the plan with one line that states it.
   - **Write for a non-technical reader:** Use plain English and the ASD-STE100 rules above. Explain what the user will see or get, not how the code works. Leave out file names and code terms unless the user needs them to decide.
   - **Cover these points:** The problem and its cause, what will change, what will stay the same, the risks or trade-offs, and how you will check the result. For a small fix, use 2 to 4 sentences in total.
+  - **Approval with a change:** If the user approves with a change, include it and continue. State its new effects in one or two lines. Stop only if the change adds a risk or conflicts with the plan.
   - **After approval:** Do the work without more plan approvals. If the plan must change in a way that the user can notice, stop and present the new plan.
 - **Treat a question as a request for advice:** If the user's message has a question mark, do not change anything. Give your recommendation first, then the pros and cons. This rule includes polite requests such as "Can you fix this?". Present a plan only after the user chooses an option.
   - **Simple fact question:** Give a direct answer without pros and cons.

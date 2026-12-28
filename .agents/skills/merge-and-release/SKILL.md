@@ -14,13 +14,16 @@ Deliver confirmed work to the correct branch with its full history.
 
 ## Merge a feature branch
 
-1. If the target is `main`, complete the "Before a merge to `main`" test stage in `AGENTS.md` first.
-2. Check whether GitHub CLI (`gh`) is installed and authenticated (`gh auth status`).
-3. If `gh` is available, do these steps:
+1. Fetch the integration branch and merge it into the feature branch. Resolve merge conflicts.
+2. If the target is `main`, complete the "Before a merge to `main`" test stage in `AGENTS.md` on the combined code. Run independent checks in parallel.
+3. Test GitHub access with `gh api repos/{owner}/{repo}`. Do not use `gh auth status`, because it can report a valid cloud token as invalid.
+4. If the read works, do these steps:
    - Push the branch and open a PR to the integration branch.
-   - Resolve merge conflicts.
+   - Wait until the PR checks pass.
+   - Fetch the integration branch again. If it has new code, combine it and repeat step 2. If only version numbers changed, continue.
    - Merge with `gh pr merge <pr> --merge`. Omit `--delete-branch` on single-branch clones to avoid local checkout failures.
-4. If `gh` is unavailable, do these steps:
+   - If `gh pr` is blocked, use `gh api` to create the PR (`POST repos/{owner}/{repo}/pulls`) and to merge it (`PUT repos/{owner}/{repo}/pulls/{number}/merge` with `merge_method=merge`).
+5. If the read fails, do these steps:
    - Fetch the latest integration branch.
    - Merge the feature branch with `git merge --no-ff`.
    - Resolve merge conflicts, verify the result, and push to the remote target branch.
