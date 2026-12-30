@@ -109,13 +109,12 @@ Load only the skills that match the touched slice. Repo-specific rules always ov
 |---|---|
 | Backend, data, mobile, web logic, or tests | `engineering-standards` |
 | Auth, secrets, untrusted input, or security review | `security-review` |
-| UI components, styling, or screens in a React/Tailwind codebase | `engineering-standards` + `ui-styling` |
+| UI components, styling, or screens in a React/Tailwind codebase | `engineering-standards` |
 | UI components, styling, or screens in a plain HTML/CSS codebase | `engineering-standards` + `modern-web-guidance` |
 | HTML/CSS, native browser APIs, or Core Web Vitals | Add `modern-web-guidance` |
 | Animations, transitions, or touch gestures | Add `motion` |
 | Polishing or cleaning up AI-looking UI screens | `unslop` |
-| Creating or overhauling a token architecture or design system | `design-system` (ad-hoc) |
-| New visual direction, UX redesign, or brand/visual assets | `ui-ux-pro-max`, `design`, `brand`, `slides`, or `banner-design` (ad-hoc) |
+| New visual direction, UX redesign, or brand/visual assets | `ui-ux-pro-max` (ad-hoc) |
 
 ## Project-specific rules
 
