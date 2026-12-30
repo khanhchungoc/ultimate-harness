@@ -2,7 +2,7 @@
 
 Load when designing, implementing, reviewing, or refactoring web frontend logic, state management, async flows, accessibility semantics, or browser security.
 
-*Scope note: Visual layout, choice of design tokens, CSS styling, and UI animations belong to dedicated design and motion skills (`ui-ux-pro-max`, `ui-styling`, `design-system`, `design`, `motion`). This reference covers frontend engineering correctness and the reuse of UI parts.*
+*Scope note: Visual layout, choice of design tokens, CSS styling, and UI animations belong to dedicated design and motion skills (`ui-ux-pro-max`, `motion`). This reference covers frontend engineering correctness and the reuse of UI parts.*
 
 ## State Ownership and Async Race Conditions
 
