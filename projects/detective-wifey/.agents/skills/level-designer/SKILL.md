@@ -14,7 +14,7 @@ description: "Design story-first game levels: establish reusable husband persona
   - **Cấp độ Màn Chơi (Đúng 3 files cho mỗi màn `level-XX`)**:
     1. `level-XX-storyboard.md`: Bảng nhân khẩu học nghi phạm/nhân vật, kịch bản tương tác theo trình tự thời gian (ai tương tác với chồng, làm gì cùng nhau/cho nhau, qua app nào), **Sơ đồ Mermaid Dòng thời gian (Timeline)** và **Sơ đồ Mermaid Mạng lưới Manh mối - Manh mối & Manh mối - Nghi phạm (Clue & Suspect Graph)**.
     2. `level-XX.md`: Căn cứ thiết kế pháp y (SSOT) chứa kết luận, lời đối chất, bảng phân bổ ứng dụng, bảng Nodes, Edges và Evidence (`knowledgeGraph`) và hợp đồng bàn giao kỹ thuật.
-    3. `level-XX-phone-data.md`: Kịch bản chi tiết lời thoại, tin nhắn chat và bản ghi trong máy (giới hạn thời gian D-Day $\pm$ 2-3 ngày, $\ge 75\%$ sinh hoạt/bẫy giải oan; tuân thủ chuẩn xưng hô tiếng Việt theo độ tuổi/vai vế nhân khẩu học).
+    3. `level-XX-phone-data.md`: Kịch bản chi tiết lời thoại, tin nhắn chat và bản ghi mới của màn (chỉ phần thêm theo [điện thoại nối tiếp](references/level-design-rules.md#8-điện-thoại-nối-tiếp-giữa-các-màn); giới hạn thời gian D-Day $\pm$ 2-3 ngày, $\ge 75\%$ sinh hoạt/bẫy giải oan; tuân thủ chuẩn xưng hô tiếng Việt theo độ tuổi/vai vế nhân khẩu học).
     *(Tuyệt đối KHÔNG tạo file `level-XX-history.md` - dữ liệu nền quá khứ sâu thuộc trách nhiệm của shared fixtures phía lập trình).*
 
 > [!NOTE]
@@ -57,7 +57,8 @@ Cần chuẩn bị trước khi thiết kế:
 1. Kiểm tra thư mục `.agent-artifacts/requirements/stories/husband-<name>/`:
    - **Nếu chưa có `husband-profile.md` (Người chồng mới)**: Tạo `husband-profile.md` theo [mẫu hồ sơ chồng](references/husband-profile-template.md), định nghĩa đầy đủ chân dung người chồng, mỏ neo pháp y của người vợ (tuổi, size quần áo/giày, món dị ứng, địa chỉ nhà), dàn nhân vật cố định (Vợ, Mẹ, Bạn thân, Sếp) và lộ trình tiến hóa Màn 1-3. Tạo ảnh đại diện gốc cho người chồng sau khi người dùng duyệt hồ sơ chồng.
    - **Nếu đã có `husband-profile.md` (Thiết kế màn mới cho chồng cũ)**: Đọc và **tái sử dụng bắt buộc** toàn bộ thông tin persona chồng, ảnh đại diện chồng, mỏ neo vợ và nhân vật cố định từ `husband-profile.md`. Tuyệt đối không tạo lại hay viết mâu thuẫn với hồ sơ gốc.
-2. Xác định chủ đề màn chơi, kết luận (`verdict`) và phân bậc độ khó theo [quy tắc thiết kế](references/level-design-rules.md).
+2. Xác định màn nối từ màn nào (hoặc "bắt đầu mới") và đọc hồ sơ các màn trước theo [quy tắc điện thoại nối tiếp](references/level-design-rules.md#8-điện-thoại-nối-tiếp-giữa-các-màn).
+3. Xác định chủ đề màn chơi, kết luận (`verdict`) và phân bậc độ khó theo [quy tắc thiết kế](references/level-design-rules.md).
 
 ### Bước 2: Thiết kế Storyboard Dòng thời gian & Sơ đồ Mermaid (`level-XX-storyboard.md`)
 Khởi tạo file `level-XX-storyboard.md` theo [mẫu Storyboard](references/storyboard-template.md) và [phương pháp, mục 1](references/story-first-design.md#1-storyboard-dòng-thời-gian-nhân-khẩu-học--sơ-đồ-mermaid-level-xx-storyboardmd):
@@ -73,7 +74,7 @@ Thực hiện [phương pháp, mục 2-3](references/story-first-design.md#2-chu
    - Thiết lập `knowledgeGraph` (`nodes[]`, `edges[]` có `beatId`, `evidence[]`, `combinedEvidence[]` nếu cần) khớp 100% với Sơ đồ Mermaid 2, tuân thủ [quy tắc 1.6](references/level-design-rules.md#16-đồ-thị-tri-thức-chứng-cứ--bóc-trần-danh-tính-knowledgegraph). Dữ liệu chạy nằm ở `meta.json` trường `knowledgeGraph`.
    - Thiết kế mục `3.3` (`deniedReplies`) và `3.4` (`confrontationScript`), một beat cho một câu hỏi, theo [quy tắc câu hỏi và chứng cứ](references/level-design-rules.md#33-quy-tắc-câu-hỏi-chứng-cứ--lời-chối-confrontationscript).
    - Quy hoạch bố cục Bảng Điều tra Nối dây (Corkboard Canvas - US-015), lời roasting và khóa giải đố.
-2. **Biên soạn `level-XX-phone-data.md` (D-Day $\pm$ 2-3 ngày, $\ge 75\%$ sinh hoạt/giải oan)**:
+2. **Biên soạn `level-XX-phone-data.md` (chỉ phần thêm; D-Day $\pm$ 2-3 ngày, $\ge 75\%$ sinh hoạt/giải oan)**. Phần đổi và lý do ghi tại mục 1.3 của `level-XX.md`:
    - **Tuân thủ Tuyệt đối Nhân khẩu học & Chuẩn Xưng hô Tiếng Việt**: Toàn bộ bong bóng chat, SMS, ghi chú, chuyển khoản ngân hàng, email phải bám sát persona, khẩu khí viết tắt (`generationTag`, `chatTone`) và **cách xưng hô tiếng Việt chuẩn (`anh`, `em`, `chị`, `cô`, `chú`, `con`, `mày`, `tao`, `sếp`)** theo đúng độ tuổi và vai vế giữa người chồng với người đối thoại (ví dụ: nếu chồng nhắn tin cho người lớn tuổi hơn mình, đại từ của chồng bắt buộc là `em` và gọi đối phương là `anh`/`chị`/`sếp`; cấm tự mâu thuẫn đại từ trong cùng câu).
 
 ### Bước 4: Kiểm tra & Tham khảo Manh mối
@@ -87,7 +88,8 @@ Kiểm tra bộ hồ sơ của màn chơi (`husband-profile.md` + 3 files của 
    python -B .agents/skills/level-designer/scripts/sync_clues.py validate --file <path_to_level-XX.md>
    ```
 2. Rà soát theo [checklist 9 quy tắc chứng cứ](references/story-first-design.md#4-đọc-duyệt-ngữ-nghĩa-trước-bàn-giao); script chỉ bắt lỗi cấu trúc.
-3. Rà soát `level-XX-phone-data.md`: tỷ lệ $\ge 75\%$ bản ghi sinh hoạt/giải oan, tính chính xác của đại từ xưng hô tiếng Việt theo độ tuổi nhân khẩu học, và thực hiện [đọc duyệt ngữ nghĩa](references/story-first-design.md#4-đọc-duyệt-ngữ-nghĩa-trước-bàn-giao).
+3. Rà soát điện thoại đã ghép theo [quy tắc điện thoại nối tiếp](references/level-design-rules.md#8-điện-thoại-nối-tiếp-giữa-các-màn).
+4. Rà soát `level-XX-phone-data.md`: tỷ lệ $\ge 75\%$ bản ghi sinh hoạt/giải oan, tính chính xác của đại từ xưng hô tiếng Việt theo độ tuổi nhân khẩu học, và thực hiện [đọc duyệt ngữ nghĩa](references/story-first-design.md#4-đọc-duyệt-ngữ-nghĩa-trước-bàn-giao).
 
 ### Bước 6: Xin duyệt Thiết kế Cốt truyện
 Trình bày `husband-profile.md` (nếu mới tạo/cập nhật) và gói 3 file của màn chơi (`level-XX-storyboard.md`, `level-XX.md`, `level-XX-phone-data.md`) cùng các khoảng trống/chưa kiểm chứng. Chỉ bắt đầu tạo avatar mới và ảnh nội dung sau khi người dùng duyệt rõ phiên bản cốt truyện cuối cùng.
@@ -103,7 +105,7 @@ Sau khi được duyệt, tạo ảnh cho các nhân vật mới, bí danh, nhó
 7. Lưu ảnh vào vị trí asset hiện có của dự án; ghi tên file cùng ID nhân vật/sản phẩm/đơn hàng/hội thoại và app sử dụng trong bàn giao.
 
 ### Bước 8: Bàn giao cho Lead Dev
-Bàn giao `husband-profile.md`, gói 3 file của màn chơi (`level-XX-storyboard.md`, `level-XX.md`, `level-XX-phone-data.md`) cùng các ảnh đã tạo sau duyệt tới `@frontend-game-developer` để ánh xạ vào gói cấu hình `src/data/cases/<husband>/level_XX/` (`meta.json` gồm `knowledgeGraph`, `contacts.json`, `confrontation.json`, `apps/*.json`). Chỉ rõ ID clue, ID bản ghi, bộ câu hỏi `confrontationScript`, bảng ánh xạ avatar/sản phẩm/đơn hàng/hội thoại và khoảng trống runtime chưa triển khai.
+Bàn giao `husband-profile.md`, gói 3 file của màn chơi (`level-XX-storyboard.md`, `level-XX.md`, `level-XX-phone-data.md`) cùng các ảnh đã tạo sau duyệt tới `@frontend-game-developer` để ánh xạ vào gói cấu hình `src/data/cases/<husband>/level_XX/` (`meta.json` gồm `knowledgeGraph`, `contacts.json`, `confrontation.json`, `apps/*.json`, và `changes.json` nếu có phần đổi). Chỉ rõ ID clue, ID bản ghi, bộ câu hỏi `confrontationScript`, bảng ánh xạ avatar/sản phẩm/đơn hàng/hội thoại và khoảng trống runtime chưa triển khai.
 
 ---
 
