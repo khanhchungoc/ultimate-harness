@@ -1,6 +1,6 @@
 ---
 husband: <mã_chồng> # ví dụ: husband_01 (thư mục: husband-01). Mã luôn là số, không chứa tên
-level: <1 | 2 | 3>
+level: <0 | 1 | 2 | 3>
 ---
 
 # Storyboard & Sơ đồ Pháp y - Màn <N>: <Tên Màn Chơi>
@@ -60,7 +60,7 @@ flowchart TD
 
 ## 4. Sơ đồ Mạng lưới Nghi phạm -> Vỏ bọc -> Ứng dụng -> Nút Manh mối (Mermaid Clue & Suspect Graph)
 
-*Sơ đồ phục vụ trực tiếp cho việc lập trình `CaseKnowledgeGraph` (`nodes[]` và `edges[]`), bố cục từ Trái sang Phải theo đúng 4 cột (`ALL_SUSPECTS -> ALIASES -> APPS -> CLUE_NODES`):*
+*Sơ đồ phục vụ trực tiếp cho việc lập trình `CaseKnowledgeGraph` (`nodes[]`, `edges[]`, `evidence[]`), bố cục từ Trái sang Phải theo đúng 4 cột (`ALL_SUSPECTS -> ALIASES -> APPS -> CLUE_NODES`):*
 1. **Cột 1 (`ALL_SUSPECTS`)**: Container gom toàn bộ nghi phạm thật trong màn (chia rõ Kẻ chủ mưu và Nhóm nghi phạm bẫy/vô tội).
 2. **Cột 2 (`ALIASES`)**: Các vỏ bọc danh bạ, tài khoản ngụy trang hoặc tên pháp lý (`node_alias_*` / `node_bridge_*`) mà từng nghi phạm sử dụng.
 3. **Cột 3 (`APPS`)**: Các ứng dụng nơi vỏ bọc/danh tính đó xuất hiện.
@@ -126,10 +126,10 @@ flowchart LR
   App_2 --> Clue_RH2_Proof
 
   %% 4. Direct Clue <-> Clue Edges (inside CLUE_NODES)
-  Clue_1 <==>|"🔥 SG1 (bridges_identity): Khớp SĐT / Tên pháp lý"| Clue_2
-  Clue_1 <==>|"🔥 SG2 (bridges_identity): Khớp ngày kỷ niệm / vật phẩm"| Clue_2
-  Clue_Alibi <==>|"🔥 SG3 (contradicts_alibi): Lệch lời khai cùng khung giờ"| Clue_3
-  Clue_1 -.->|"occurred_at: Khớp giờ & địa điểm hẹn"| Clue_3
+  Clue_1 <==>|"beat_001 (bridges_identity): Khớp SĐT / Tên pháp lý"| Clue_2
+  Clue_1 <==>|"beat_002 (bridges_identity): Khớp ngày kỷ niệm / vật phẩm"| Clue_2
+  Clue_Alibi <==>|"beat_003 (contradicts_alibi): Lệch lời khai cùng khung giờ"| Clue_3
+  Clue_1 -.->|"beat_003 (occurred_at): Khớp giờ & địa điểm hẹn"| Clue_3
 
   Clue_RH1_Hook -.->|"🛡️ Giải oan: Khớp công việc / gia đình"| Clue_RH1_Proof
   Clue_RH2_Hook -.->|"🛡️ Giải oan: Khớp dịch vụ đời thường"| Clue_RH2_Proof

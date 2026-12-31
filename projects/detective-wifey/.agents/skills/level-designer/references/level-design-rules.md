@@ -46,10 +46,17 @@ Chọn nguồn theo [phương pháp truyện trước ứng dụng](story-first-
 - Trong các danh sách giao dịch ngân hàng hoặc hóa đơn thương mại, **không hiển thị nhãn lộ liễu** kiểu `"suspectName": "Hương Đồng Nghiệp"`.
 - Ngân hàng chỉ hiển thị tên tài khoản pháp lý (ví dụ: `Nguyen Thi Thu Huong`). Người chơi phải tự đối chiếu với danh bạ, email, hoặc kênh chat công ty để nhận ra đây chính là "Hương Đồng Nghiệp".
 
-### 1.6. Quy tắc Đồ thị Tri thức & Bóc trần Danh tính Gián tiếp (Zero-Spoiler Knowledge Graph Invariant)
-- **Tách biệt Alias và Suspect**: Nhân vật ngụy trang ban đầu (như *"Khoa BE"*) phải là một `AliasNode` (`isInitialDisguise: true`), KHÔNG ĐƯỢC gán sẵn liên kết trực tiếp tới `SuspectNode` (`suspect_huong`).
-- **Cầu nối Độc lập Bắt buộc (`BridgeNode`)**: Người chơi bắt buộc phải thu thập và nối qua ít nhất một mã định danh khách quan (số điện thoại đầy đủ trong danh bạ / đơn hàng, tên tài khoản pháp lý không dấu) thì hệ thống mới kích hoạt bóc trần danh tính (`bridges_identity`).
-- **Mâu thuẫn Ngoại phạm Cặp đôi (`Contradiction Edge`)**: Mọi bằng chứng nói dối ngoại phạm phải có 2 nút đối lập cùng mốc thời gian (ví dụ: Tin nhắn Zola khai *"vẫn đang họp công ty"* lúc 20:46 <-> Biên lai Bank quẹt thẻ quán ăn lúc 20:48) được nối bằng cạnh `contradicts_alibi`.
+### 1.6. Đồ thị Tri thức, Chứng cứ & Bóc trần Danh tính (`knowledgeGraph`)
+Hành vi trong game (nối thẻ, bắc cầu, thông báo, màu dây, dấu `≠`) thuộc US-015 và US-016 trong `.agent-artifacts/requirements/output/epic-03-wife-notebook-verdict-social-sharing/`. Định nghĩa thuật ngữ thuộc `.agent-artifacts/project-knowledge-base/glossary/investigation-glossary.md`. Không chép lại ở hồ sơ màn.
+
+- **Đơn vị**: thẻ -> dây -> chứng cứ. Game chấm chứng cứ, không đếm dây.
+- **`edges[]` chỉ chứa dây đúng**, mỗi dây thuộc **đúng một** câu hỏi (`beatId`). Không còn cờ smoking gun.
+- **`evidence[]`**: mỗi dòng có `beatId`, `strength` (`undeniable` | `deniable`) và `proofs`. Mỗi proof là một tập thẻ (node) phải nằm chung nhóm; nhiều proof nghĩa là chỉ cần một (OR). Khai `unmasksSuspectId` khi chứng cứ làm lộ tên thật.
+- **Bắc cầu** chỉ qua dây đúng của cùng câu hỏi. Ba thẻ cần 2 dây và vẫn là 1 chứng cứ. Mọi proof phải nối được bằng `edges[]` của câu hỏi đó.
+- **`combinedEvidence[]` (tùy chọn)**: 2 chứng cứ chối được, cùng câu hỏi, ghép thành không thể chối cãi. Hai chứng cứ này không cần nối với nhau.
+- **Mâu thuẫn không phải độ mạnh**: `contradicts_alibi` là kiểu quan hệ (dây có `≠`); chứng cứ chứa nó vẫn có thể chối được.
+- **Zero-spoiler alias**: vỏ bọc (ví dụ "Khoa BE") là `alias` (`isInitialDisguise: true`), không có dây thẳng tới `suspect`. Lộ tên thật chỉ khi người chơi chứng minh qua định danh khách quan (`bridge_id`: số đầy đủ, tên tài khoản pháp lý).
+- **Mâu thuẫn ngoại phạm**: 2 bản ghi đối lập cùng mốc giờ (ví dụ tin 20:46 *"đang họp"* <-> quẹt thẻ quán ăn 20:48), nối bằng `contradicts_alibi`.
 
 ### 1.7. Quy tắc Nhất quán Danh bạ Hệ điều hành & Khẩu khí Vỏ bọc (Global Phonebook & Cross-App Disguise Consistency Invariant)
 - **Hệ điều hành dùng chung danh bạ duy nhất (Single Unified Phonebook)**:
@@ -130,28 +137,23 @@ Tất cả các câu chuyện, tình huống và văn phong phải bám sát đ�
    - **Văn phong & Khẩu khí Chat**: Điềm đạm, kín kẽ, viết đúng chính tả, dùng câu từ lịch thiệp và từng trải (*"em đã dùng bữa chưa"*, *"cảm ơn em"*), rất ít khi viết tắt hay dùng icon nhí nhố.
    - **Thói quen Ứng dụng**: Chuyển khoản số tiền lớn chẵn chục triệu qua banking, đặt phòng khách sạn/vé máy bay qua Email, tìm kiếm bất động sản/chứng khoán, chơi golf/tennis.
 
-### 3.3. Thang Ngụy biện & Quy tắc Bộ câu hỏi Đối chất (`confrontationScript`)
-*Mỗi màn chơi bắt buộc định nghĩa bộ câu hỏi đối chất theo nhịp (`confrontationScript` tại mục `3.4` của `level-XX.md`), với khẩu khí của chồng bám sát persona nhân vật và trạng thái bằng chứng thực tế trên bảng điều tra:*
+### 3.3. Quy tắc Câu hỏi, Chứng cứ & Lời chối (`confrontationScript`)
+*Mỗi màn khai bộ câu hỏi tại mục `3.4` của `level-XX.md`, giọng chồng bám persona. Cách game chấm: US-016.*
 
-1. **Số nhịp động theo Smoking Guns (`beats.length`)**:
-   - Engine đối chất không khóa cứng 3 nhịp; số nhịp (`beats[]`) của mỗi màn được thiết kế **tương ứng số cụm bằng chứng cốt lõi (`requiredSmokingGunEdgeIds`)** của màn đó (ví dụ Màn 0 = 2 nhịp, Màn 1 = 3 nhịp; màn nhiều smoking gun hơn có thể 3-4+ nhịp).
-   - Trình tự nhịp đi theo mạch leo thang tự nhiên: bóc trần vỏ bọc/người liên quan -> chứng minh quan hệ/động cơ -> phá vỡ lời khai ngoại phạm (`broken`, mở khóa `ending`). Mọi cạnh trong `requiredSmokingGunEdgeIds` phải xuất hiện trong `requiredEdgeIds` của các beat.
-2. **Câu hỏi 2 trạng thái (`unverifiedWifeLine` vs `wifeLine`) cho mọi lựa chọn chính (`lead`)**:
-   - **`unverifiedWifeLine` (khi chưa nối đủ `requiredEdgeIds` hoặc sai nghi phạm)**: Bắt buộc là câu hỏi **"sơ hở"**, chỉ bám vào chi tiết bề mặt mà người chơi chắc chắn đã thấy trước nhịp đó (từ thông báo khởi phát, danh bạ vỏ bọc, hoặc kết quả beat trước). **Cấm tuyệt đối** nhắc tới thông tin hoặc kết luận từ bằng chứng/cạnh chưa được nối (ví dụ: không nhắc tên thật/chức danh `"Hương - Marketing"` khi chưa nối `edge_order_name`, không nhắc hóa đơn quán ăn khi chưa nối `edge_alibi_contradiction`).
-   - **`wifeLine` (chỉ hiển thị khi đã nối đủ `requiredEdgeIds`)**: Đòn chất vấn đanh thép chứa đầy đủ mắt xích đã nối, nối tiếp trực tiếp vào lời chống chế trước đó của chồng mà **không lặp lại** tiền đề đã bị chồng né ở beat trước (ví dụ: nếu ở beat trước chồng đã nhận *"đặt hộ cho người yêu của bạn"*, beat sau phải bóc thẳng mâu thuẫn *"người yêu nào mà là đồng nghiệp Marketing..."* thay vì hỏi lặp lại *"bạn nam của anh mặc váy size S à?"*).
-3. **Nhất quán lời cãi (`onFalse` & `onTrue`)**:
-   - **`onFalse` (`husbandMood: "smug"`)**: Phải phản bác **hợp lý và trực tiếp** vào `unverifiedWifeLine` (chỉ ra lỗ hổng vì vợ thiếu bằng chứng nối), đồng thời **nhất quán với những gì chồng vừa thừa nhận ở các beat trước** (không tự mâu thuẫn như beat trước nhận *"đặt hộ cho người yêu bạn"*, beat sau lại cãi *"Shop giao nhầm"*).
-   - **`onTrue`**: Dùng `husbandMood: "nervous"` ở các beat trung gian (tung cớ bao biện mới mở đường cho beat kế tiếp) và `husbandMood: "broken"` ở beat cuối (nhận tội để mở khóa `ending`).
-4. **Cấu trúc slot, bẫy nghi ngờ và ngôn ngữ thoại**:
-   - **`opening`**: Đúng 2 lựa chọn (`slot: "left"` và `"right"`), đều trả lời `husbandMood: "confident"`.
-   - **Trong mỗi `beat`**: Có **đúng 1** lựa chọn `lead` (chứa `requiredEdgeIds`, `unverifiedWifeLine`, `wifeLine`, `onTrue`, `onFalse`) và 1-2 lựa chọn bẫy nghi ngờ (`red herrings`: không có `requiredEdgeIds`, chỉ có `onFalse` khớp roast của bẫy tương ứng); mọi `slot` (`up`, `left`, `right`, `down`) trong cùng beat phải duy nhất.
-   - **`ending`**: Khai báo các lựa chọn phán quyết (`outcome: "divorce" | "forgive"`). Các chi tiết bí mật cá nhân của vợ (nếu có) chỉ được nói ra ở bước này.
-   - **Ngôn ngữ**: Khi vào đối chất, vợ chuyển xưng hô từ `em` sang `tôi` - `anh` (giận lạnh); dùng `{{husband.shortName}}` thay cho tên riêng chồng; **cấm em-dash / en-dash (`U+2014` / `U+2013`)** trong toàn bộ lời thoại.
-5. **Thang tâm lý ngụy biện theo tiến độ bằng chứng (tham chiếu cho chế độ fallback không dùng script & cảm giác leo thang)**:
-   - **0 Thẻ (Cáo buộc non)**: Hùng hổ, gạt phăng (*"Em lại xem clip bắt ghen trên TikTok rồi đúng không?"*).
-   - **1 Thẻ (Mới có 1 manh mối)**: Giật mình, phân bua bằng cớ công việc/giúp bạn bè.
-   - **2 Thẻ (Đã đối chiếu 2 app)**: Toát mồ hôi (`nervous`), bao biện quan hệ đồng nghiệp trong sáng.
-   - **3+ Thẻ (Đủ tam giác bằng chứng)**: Cúi đầu nhận tội (`broken`).
+1. **Một câu hỏi, một ý**: không có hai câu cùng chứng minh một ý. Thứ tự: ai -> quan hệ/động cơ -> ở đâu (lời nói dối của chồng vỡ cuối cùng).
+2. **Mỗi câu cần 1 chứng cứ không thể chối cãi** (số câu theo màn ở bảng mục 4). Đường ghép 2 chứng cứ chối được là tùy chọn, không thay yêu cầu này.
+3. **Thiếu chứng cứ thì chồng luôn thoát** và vợ mất 1 lượt (Màn 0 không trừ).
+4. **Đổi cớ khi đã có chứng cứ chối được**: chồng nhận phần đã bị chứng minh, đổi cớ, và cớ mới gợi ý phần còn thiếu. Không bao giờ chối ngược điều người chơi đã nối. `onFalse` chỉ được dùng cho mọi trường hợp khi nó không mâu thuẫn với chứng cứ chối được nào của câu đó; nếu mâu thuẫn, viết `deniedReplies` cho chứng cứ đó.
+5. **Vợ chỉ nói điều có trong mọi proof có thể kích hoạt câu đó**:
+   - `wifeLine`: chỉ dữ kiện chung của mọi proof `undeniable` của câu hỏi.
+   - `combinedWifeLine` (bắt buộc nếu câu có ghép): chỉ dữ kiện có trong cả hai chứng cứ ghép.
+   - `unverifiedWifeLine`: câu hỏi sơ hở, chỉ bám chi tiết người chơi chắc chắn đã thấy (thông báo khởi phát, danh bạ vỏ bọc, kết quả câu trước). Không nhắc dữ kiện chưa nối, không nêu tên thật.
+6. **Nhất quán lời cãi**: `onFalse` (`smug`) phản bác trực tiếp `unverifiedWifeLine` và khớp điều chồng đã nhận ở câu trước. `onTrue` là `nervous` ở câu giữa, `broken` ở câu cuối. `wifeLine` đánh tiếp từ lời cãi trước, không lặp tiền đề đã bị né.
+7. **Cấu trúc slot và ngôn ngữ**:
+   - `opening`: đúng 1 lựa chọn, chồng trả lời `confident`.
+   - Mỗi `beat`: đúng 1 lựa chọn `isLead: true` và 1-2 bẫy nghi ngờ (không `isLead`, chỉ có `onFalse` khớp roast của bẫy đó); `slot` (`up`, `left`, `right`, `down`) duy nhất trong beat.
+   - `ending`: phán quyết `outcome: "divorce" | "forgive"`. Bí mật của vợ (nếu có) chỉ nói ở bước này.
+   - Vợ chuyển xưng hô từ `em` sang `tôi` - `anh` (giận lạnh); dùng `{{husband.shortName}}`; **cấm em-dash / en-dash (`U+2014` / `U+2013`)** trong mọi lời thoại.
 
 ---
 
@@ -163,8 +165,12 @@ Tất cả các câu chuyện, tình huống và văn phong phải bám sát đ�
 | **Số app có manh mối** | 3-4 apps | 5-6 apps | 8-11 apps |
 | **Số mã khóa (Lock Challenges)** | **0 locks** | **1 lock** (PIN App hoặc Chat ẩn) | **2 locks** (PIN App + Thư mục ẩn / Két tiền) |
 | **Số lượt nghi ngờ tối đa** | **5 strikes** | **4 strikes** | **3 strikes** |
+| **Số chứng cứ không thể chối cãi (= số câu hỏi)** | **3** | **4** | **tối đa 5** |
 | **Thời gian giải án trung bình**| 3-5 phút | 5-8 phút | 8-12 phút |
 | **Đặc điểm manh mối** | Manh mối gián tiếp, chuỗi ngắn và gợi ý nguồn rõ | Mã khóa từ ngày kỷ niệm, lịch sử di chuyển (100% gián tiếp) | Phản chiếu gương/kính, hóa đơn ẩn trong spam (100% gián tiếp) |
+
+
+Màn 0 (hướng dẫn): **2** câu hỏi, sai không trừ lượt.
 
 ---
 

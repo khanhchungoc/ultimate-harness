@@ -1,11 +1,11 @@
 ---
 husband: <mã_chồng> # ví dụ: husband_01 (thư mục: husband-01). Mã luôn là số, không chứa tên
-level: <1 | 2 | 3>
+level: <0 | 1 | 2 | 3>
 ---
 
 # Hồ sơ Đặc tả Cốt truyện - Màn <N>: <Tên Màn Chơi>
 
-> **Thẩm quyền Tác giả**: Được thiết kế bởi `level-designer`. Là căn cứ cốt truyện pháp y (SSOT) chứa hợp đồng đối chất, bảng phân bổ ứng dụng, bảng Nodes & Edges (`CaseKnowledgeGraph`) và tiêu chí nghiệm thu kỹ thuật. Dùng đồng bộ cùng [husband-profile.md](husband-profile.md), [level-0<N>-storyboard.md](level-0<N>-storyboard.md) và [level-0<N>-phone-data.md](level-0<N>-phone-data.md). Bàn giao cho `@frontend-game-developer` để hiện thực hóa file cấu hình `src/data/cases/<husbandId>/level_0<N>.json`.
+> **Thẩm quyền Tác giả**: Được thiết kế bởi `level-designer`. Là căn cứ cốt truyện pháp y (SSOT) chứa hợp đồng đối chất, bảng phân bổ ứng dụng, bảng Nodes & Edges (`CaseKnowledgeGraph`) và tiêu chí nghiệm thu kỹ thuật. Dùng đồng bộ cùng [husband-profile.md](husband-profile.md), [level-0<N>-storyboard.md](level-0<N>-storyboard.md) và [level-0<N>-phone-data.md](level-0<N>-phone-data.md). Bàn giao cho `@frontend-game-developer` để hiện thực hóa file gói cấu hình `src/data/cases/<husbandId>/level_0<N>/`.
 
 ---
 
@@ -54,34 +54,42 @@ level: <1 | 2 | 3>
 - **Bị Giật Lại Máy (Thất bại do hết lượt nghi ngờ)**:
   > *"Bị giật lại máy! Chồng giật phắt điện thoại: 'Nửa đêm không ngủ còn mò mẫm máy anh làm gì?'"*
 
-### 3.3. Thang Ngụy biện Khi Đối chất Sớm ("Chối bay chối biến")
+### 3.3. Lời chối khi đã có chứng cứ chối được (`deniedReplies`)
 
-| Số lượng Bằng chứng | Thái độ Người Chồng | Lời Thoại Ngụy biện Điển hình | Kết quả |
-|---|---|---|---|
-| **0 Thẻ (Cáo buộc non)** | Hùng hổ, tự tin | *"Em lại xem mấy video TikTok linh tinh rồi ghen bậy bạ đúng không? Đưa máy đây anh đi ngủ!"* | Thất bại (Không thuyết phục) |
-| **1 Thẻ (Mới có 1 manh mối)** | Giật mình, phân bua | *"Ơ kìa, cái đấy là anh tiện tay giúp đồng nghiệp cùng phòng thôi mà, em làm gì mà nhảy dựng lên thế?"* | Chiến thắng 1 Sao (Thắng non) |
-| **2 Thẻ (Đã đối chiếu 2 app)** | Toát mồ hôi, bao biện | *"Thì... thì đúng là có quen, nhưng bọn anh chỉ là bạn bè công việc trong sáng, có cả phòng làm chứng mà!"* | Chiến thắng 2 Sao (Thuyết phục) |
-| **3+ Thẻ (Đủ tam giác bằng chứng)** | Cúi đầu nhận tội | *"Anh xin lỗi vợ ơi... Anh biết anh sai rồi, anh thề từ nay không bao giờ dám nữa, em tha cho anh lần này!"* | Chiến thắng Tuyệt đối 3 Sao |
+*Chỉ viết dòng khi `onFalse` mâu thuẫn với chứng cứ chối được đó (quy tắc: [mục 3.3 quy tắc thiết kế](level-design-rules.md#33-quy-tắc-câu-hỏi-chứng-cứ--lời-chối-confrontationscript)). Mood luôn `smug`, vẫn mất 1 lượt. Game dùng dòng đầu tiên có chứng cứ đã được chứng minh. Không có dòng nào thì để bảng trống.*
+
+| beatId | evidenceId | husbandLine |
+|---|---|---|
+| `beat_001` | `ev_<id>` | *"<Nhận phần đã chứng minh, đổi cớ, cớ gợi ý phần còn thiếu>"* |
 
 ### 3.4. Kịch bản Đối chất Theo Nhịp (`confrontationScript`)
 
-*Số beat bám sát số cụm smoking gun (`requiredSmokingGunEdgeIds`) của màn (2, 3, 4+ beats tùy màn). Tuân thủ đầy đủ quy tắc `unverifiedWifeLine` vs `wifeLine`, `onFalse` nhất quán và cấm em-dash tại [quy tắc thiết kế](level-design-rules.md#33-thang-ngụy-biện--quy-tắc-bộ-câu-hỏi-đối-chất-confrontationscript).*
+*Mỗi `beatId` là một câu hỏi. Số câu theo màn: xem mục 4 của quy tắc thiết kế. Cấm em-dash và en-dash trong mục này.*
 
-| Nhịp / Giai đoạn | Chủ đề (`topic`) | Lựa chọn chính (`slot` / `requiredEdgeIds`) | Phản ứng Nhánh True (`onTrue`) | Phản ứng Nhánh False / Bẫy nghi ngờ (`onFalse` - `smug`) |
-|---|---|---|---|---|
-| **Nhịp 1 (`opening`)** | Mở màn | `left` (`choice_001`): *"{{husband.shortName}}, anh có gì giấu tôi không?"* / `right` (`choice_002`): *"Tôi biết hết rồi. Tôi cho anh một cơ hội nói thật."* | `confident`: *"<Câu chối ban đầu của chồng>"* | - |
-| **Nhịp 2 (`beat_001`)** | <Chủ đề bóc vỏ bọc> | `up` (`choice_003`, `['edge_<sg1>']`): Đủ EVD (`wifeLine`): *"<Lập luận có đủ dữ kiện đã nối>"* / Thiếu EVD (`unverifiedWifeLine`): *"<Câu hỏi sơ hở không spoil dữ kiện chưa nối>"* | `nervous`: *"<Cớ chống chế mở đường sang beat sau>"* | Thiếu cạnh: *"<Lời cãi hợp lý phản bác thẳng unverifiedWifeLine>"*. `left` (`choice_004`): *"<Bẫy nghi ngờ 1>"* -> roast bẫy 1. `right` (`choice_005`): *"<Bẫy nghi ngờ 2>"* -> roast bẫy 2 |
-| **Nhịp 3 (`beat_002`)** | <Chủ đề động cơ / đối chiếu> | `up` (`choice_006`, `['edge_<sg2>']`): Đủ EVD (`wifeLine`): *"<Lập luận đánh thẳng vào cớ ở beat trước, không lặp tiền đề>"* / Thiếu EVD (`unverifiedWifeLine`): *"<Câu hỏi sơ hở>"* | `nervous`: *"<Cớ bao biện tiếp theo>"* | Thiếu cạnh: *"<Lời cãi hợp lý, không mâu thuẫn điều đã nhận ở beat trước>"*. `left`/`right`: <các bẫy nghi ngờ còn lại> |
-| **Nhịp cuối (`beat_00K`)** | <Chủ đề phá ngoại phạm> | `up` (`choice_...`, `['edge_<sgK>']`): Đủ EVD (`wifeLine`): *"<Bằng chứng mâu thuẫn ngoại phạm>"* / Thiếu EVD (`unverifiedWifeLine`): *"<Câu hỏi sơ hở về lời khai ngoại phạm>"* | `broken`: *"<Nhận tội>"* -> mở khóa `ending` | Thiếu cạnh: *"<Chống chế tự tin vào ngoại phạm>"*. <bẫy nghi ngờ nếu có> |
-| **Bước `End` (`ending`)** | Phán quyết của vợ | `left` (`outcome: "divorce"`): *"<Lời chốt ly hôn>"* / `right` (`outcome: "forgive"`): *"<Lời chốt tha thứ>"* | `broken`: *"<Phản ứng cuối của chồng>"* -> Dấu kết luận, 3 Sao + Roast Card | - |
-| **Hậu kết (`epilogue`, nếu có)** | Móc nối màn sau | Không lựa chọn | `<Thông báo chuyển tiếp sang màn kế tiếp>` | - |
+#### Câu hỏi chính (`isLead: true`)
+
+| beatId | topic | choiceId / slot | unverifiedWifeLine | wifeLine | combinedWifeLine | onTrue | onFalse |
+|---|---|---|---|---|---|---|---|
+| `beat_001` | <Ai?> | `choice_002` / `up` | *"<Câu hỏi sơ hở>"* | *"<Dữ kiện chung của mọi proof undeniable>"* | - | `nervous`: *"<Cớ mở đường sang câu sau>"* | `smug`: *"<Chối mặc định>"* |
+| `beat_002` | <Quan hệ / động cơ?> | `choice_005` / `up` | *"<...>"* | *"<...>"* | - | `nervous`: *"<...>"* | `smug`: *"<...>"* |
+| `beat_00K` | <Ở đâu?> | `choice_008` / `up` | *"<...>"* | *"<...>"* | *"<Bắt buộc nếu câu có ghép, nếu không thì ->"* | `broken`: *"<Nhận tội>"* | `smug`: *"<...>"* |
+
+#### Mở màn, bẫy nghi ngờ và kết thúc
+
+| Bước | choiceId / slot | wifeLine | Phản ứng của chồng |
+|---|---|---|---|
+| `opening` (đúng 1 lựa chọn) | `choice_001` / `up` | *"{{husband.shortName}}, anh có gì giấu tôi không?"* | `confident`: *"<Câu chối ban đầu>"* |
+| `beat_001` bẫy | `choice_003` / `left` | *"<Bẫy nghi ngờ>"* | `smug`: *"<Roast của bẫy>"* |
+| `ending` | `choice_010` / `left` (`divorce`) | *"<Chốt ly hôn>"* | `broken`: *"<Phản ứng cuối>"* |
+| `ending` | `choice_011` / `right` (`forgive`) | *"<Chốt tha thứ>"* | `broken`: *"<Phản ứng cuối>"* |
+| `epilogue` (nếu có) | - | - | <Thông báo móc nối màn sau> |
 
 ---
 
 ## 4. Cấu hình Ứng dụng & Mồi nhử Thông báo (Notification Hook)
 
 ### 4.1. Phân cấp Độ khó
-- **Phân bậc Màn chơi**: Màn `<1 | 2 | 3>`
+- **Phân bậc Màn chơi**: Màn `<0 | 1 | 2 | 3>`
 - **Số lượt nghi ngờ tối đa (`allowedStrikes`)**: `<Màn 1: 5 | Màn 2: 4 | Màn 3: 3>`
 - **Số app có manh mối**: `<Màn 1: 3-4 | Màn 2: 5-6 | Màn 3: 8-11>`
 - **Số câu đố mã khóa (`lockChallenges`)**: `<Màn 1: 0 | Màn 2: 1 | Màn 3: 2>`
@@ -112,24 +120,37 @@ level: <1 | 2 | 3>
 ### 5.1. Liên kết Sơ đồ Mermaid (Timeline & Clue-to-Suspect Graph)
 - **Sơ đồ Dòng thời gian (Story Timeline)** và **Sơ đồ Mạng lưới Manh mối - Manh mối & Manh mối - Nghi phạm (Clue & Suspect Graph)**: Xem tại Mục 3 và Mục 4 của [level-0<N>-storyboard.md](level-0<N>-storyboard.md).
 
-### 5.2. Bảng Dữ Liệu Nodes & Edges (Compiler & Tooling SSOT)
-*Đặc tả mạng lưới Node-Edge đồng bộ trực tiếp với hợp đồng `CaseKnowledgeGraph` trong `case-schema.ts`. Mọi màn chơi bắt buộc phải có bảng này.*
+### 5.2. Đồ thị và Chứng cứ (`knowledgeGraph` trong `meta.json`)
+*Đồng bộ với `src/data/cases/<husbandId>/level_0<N>/meta.json`, trường `knowledgeGraph`. Mọi màn bắt buộc có. Giữ đúng tên cột: script đọc theo tên cột. Một ô không được chứa ký tự `|`.*
 
-#### Danh sách Nodes
-| Node ID | Loại (`type`) | Tên hiển thị (`label`) | App nguồn / Record ID | Clue ID (nếu có) | Vỏ bọc ban đầu (`isInitialDisguise`) |
+#### Nodes
+| nodeId | type | label | App nguồn / Record ID | clueId | isInitialDisguise |
 |---|---|---|---|---|---|
-| `node_suspect_<id>` | `suspect` | <Tên thật & nghề nghiệp> | - | - | `false` |
-| `node_alias_<id>` | `alias` | <Tên ngụy trang trong app> | `<app_id>` / `<record_id>` | `<clue_id>` | `true` |
+| `node_suspect_<id>` | `suspect` | <Tên thật & nghề> | - | - | `false` |
+| `node_alias_<id>` | `alias` | <Tên ngụy trang> | `<app_id>` / `<record_id>` | `<clue_id>` | `true` |
 | `node_bridge_<id>` | `bridge_id` | <SĐT / Tên TK pháp lý> | `<app_id>` / `<record_id>` | - | `false` |
-| `node_record_<id>` | `record_clue` | <Tên bản ghi / đơn / biên lai>| `<app_id>` / `<record_id>` | `<clue_id>` | `false` |
-| `node_timeline_<id>`| `timeline_slot`| <Mốc thời gian cụ thể> | - | - | `false` |
+| `node_record_<id>` | `record_clue` | <Bản ghi / đơn / biên lai> | `<app_id>` / `<record_id>` | `<clue_id>` | `false` |
 
-#### Danh sách Edges & Smoking Guns
-| Edge ID | Nút Nguồn (`source`) | Nút Đích (`target`) | Loại quan hệ (`relationship`) | Bằng chứng chốt (`isSmokingGun`) | Record ID nguồn / đích | Trường / nội dung nhìn thấy khớp nhau; chuẩn hóa cho phép | Tập bằng chứng tối thiểu phải ghim (Record ID / Message ID) | Kết luận được phép | Ca đạt / ca không đạt | Lời ngụy biện / bóc trần của Chồng |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `edge_<id>` | `<node_A>` | `<node_B>` | `uses_alias` / `bridges_identity` / `occurred_at` / `contradicts_alibi` | `true` / `false` | `<record_A>` / `<record_B>` | <giá trị và quy tắc đối chiếu> | <các ID cụ thể> | <mức kết luận> | <đầu vào và kết quả mong đợi> | <lời thoại> |
+#### Edges (chỉ dây đúng)
+`relationship`: `uses_alias` / `bridges_identity` / `occurred_at` / `contradicts_alibi`.
 
-- **Danh sách Cạnh Bắt buộc để Thắng 3 Sao (`requiredSmokingGunEdgeIds`)**: `['edge_<id_1>', 'edge_<id_2>', 'edge_<id_3>']`
+| edgeId | beatId | sourceNodeId | targetNodeId | relationship | Nội dung nhìn thấy khớp nhau; chuẩn hóa cho phép | Ca đạt / ca không đạt | explanationRoastHint |
+|---|---|---|---|---|---|---|---|
+| `edge_<id>` | `beat_001` | `node_<a>` | `node_<b>` | `bridges_identity` | <giá trị và quy tắc đối chiếu, ID tin nhắn / bản ghi phải ghim> | <đầu vào và kết quả> | <tùy chọn> |
+
+#### Evidence
+*`proofs`: mỗi cụm backtick là một proof, các node trong cụm nối bằng `+` (AND); nhiều cụm là OR.*
+
+| evidenceId | beatId | strength | proofs | unmasksSuspectId | Kết luận được phép |
+|---|---|---|---|---|---|
+| `ev_<id>` | `beat_001` | `undeniable` | `node_a + node_b` `node_a + node_c` | `suspect_<id>` | <mức kết luận> |
+| `ev_<id>` | `beat_00K` | `deniable` | `node_d + node_e` | - | <mức kết luận> |
+
+#### Ghép chứng cứ (`combinedEvidence`, tùy chọn)
+*Hai chứng cứ `deniable`, cùng `beatId`. Không có thì để bảng trống.*
+
+| beatId | evidenceId 1 | evidenceId 2 |
+|---|---|---|
 
 ### 5.3. Thử thách Mã khóa & Câu đố (Dành cho Màn 2 & Màn 3)
 *(Màn 1 để trống mục này: `lockChallenges: []`)*
@@ -151,13 +172,13 @@ level: <1 | 2 | 3>
 ## 7. Bàn giao Kỹ thuật cho Lead Dev Agent
 
 ### 7.1. File Cấu hình Đích
-`src/data/cases/<husbandId>/level_0<N>/` (gồm `meta.json`, `contacts.json`, `confrontation.json`, `apps/*.json`) và `LEVEL_0<N>_KNOWLEDGE_GRAPH` tương ứng.
+`src/data/cases/<husbandId>/level_0<N>/` gồm `meta.json` (chứa `knowledgeGraph` ở mục 5.2), `contacts.json`, `confrontation.json` (mục 3.3-3.4) và `apps/*.json`.
 
 ### 7.2. Yêu cầu Cấu trúc Mock Data & Chuẩn Gói 3 File Theo Màn (+ 1 File Hồ sơ Chồng)
 - Hồ sơ gốc của người chồng (`husband-profile.md`) cùng ảnh đại diện gốc được tạo 1 lần và tái sử dụng cho mọi màn của người chồng đó.
 - Mỗi màn chơi gồm **đúng 3 files**:
   1. `level-0<N>-storyboard.md`: Nhân khẩu học nghi phạm, kịch bản tương tác theo thời gian, sơ đồ Mermaid Timeline và sơ đồ Mermaid Clue-to-Clue / Clue-to-Suspect.
-  2. `level-0<N>.md`: Hồ sơ đặc tả pháp y và bảng Nodes & Edges.
+  2. `level-0<N>.md`: Hồ sơ đặc tả pháp y và bảng Nodes, Edges và Evidence.
   3. `level-0<N>-phone-data.md`: Kịch bản chi tiết lời thoại và bản ghi trong khoảng thời gian D-Day $\pm$ 2-3 ngày, đảm bảo $\ge 75\%$ bản ghi sinh hoạt/giải oan. Tuyệt đối không tạo file `history.md` (dữ liệu nền quá khứ sâu do dev nạp từ shared mock fixtures).
 - Toàn bộ lời thoại, tin nhắn, ghi chú, chuyển khoản tiếng Việt trong `level-0<N>-phone-data.md` phải tuân thủ đúng nhân khẩu học (tuổi tác, vai vế) và chuẩn xưng hô tiếng Việt tự nhiên (`anh/em/chị/cô/chú/con...`).
 

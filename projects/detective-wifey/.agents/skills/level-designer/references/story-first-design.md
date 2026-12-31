@@ -19,19 +19,19 @@ Mỗi màn chơi bắt đầu bằng việc thiết kế file [level-XX-storyboa
    - Địa điểm, vật phẩm trao tay (ai giữ trước -> ai giữ sau) và **tương tác qua ứng dụng nào (`appId`)**.
 3. **Hai Sơ đồ Mermaid Bắt buộc trong `level-XX-storyboard.md`**:
    - **Sơ đồ 1 - Timeline Cốt truyện & Dấu vết Ứng dụng (`Mermaid Story Timeline Diagram`)**: Minh họa luồng sự kiện theo trình tự thời gian và ứng dụng ghi nhận dấu vết.
-   - **Sơ đồ 2 - Mạng lưới Kết nối `ALL_SUSPECTS -> ALIASES -> APPS -> CLUE_NODES` (`Mermaid Clue & Suspect Graph`)**: Bố cục 4 cột từ Trái sang Phải: Container toàn bộ nghi phạm (`ALL_SUSPECTS`) -> Vỏ bọc / định danh của nghi phạm (`ALIASES`) -> Ứng dụng xuất hiện (`APPS`) -> Các nút bản ghi manh mối (`CLUE_NODES`) với các cạnh nối trực tiếp giữa các manh mối (`Clue <--> Clue` qua SĐT/tên pháp lý, mâu thuẫn ngoại phạm cùng khung giờ, khớp vật phẩm/kỷ niệm tạo Smoking Gun hoặc giải oan) để phục vụ lập trình đồ thị `CaseKnowledgeGraph`.
+   - **Sơ đồ 2 - Mạng lưới Kết nối `ALL_SUSPECTS -> ALIASES -> APPS -> CLUE_NODES` (`Mermaid Clue & Suspect Graph`)**: Bố cục 4 cột từ Trái sang Phải: Container toàn bộ nghi phạm (`ALL_SUSPECTS`) -> Vỏ bọc / định danh của nghi phạm (`ALIASES`) -> Ứng dụng xuất hiện (`APPS`) -> Các nút bản ghi manh mối (`CLUE_NODES`) với các cạnh nối trực tiếp giữa các manh mối (`Clue <--> Clue` qua SĐT/tên pháp lý, mâu thuẫn ngoại phạm cùng khung giờ, khớp vật phẩm/kỷ niệm tạo chứng cứ hoặc giải oan) để phục vụ lập trình đồ thị `CaseKnowledgeGraph`.
 
 ## 2. Chuyển Storyboard thành Đặc tả (`level-XX.md`) & Dữ liệu Điện thoại (`level-XX-phone-data.md`)
 
 - **Chuẩn gói 3 file mỗi màn chơi (+ 1 file `husband-profile.md` dùng chung)**:
   1. `level-XX-storyboard.md`: Nhân khẩu học nghi phạm, bảng tương tác theo dòng thời gian, sơ đồ Mermaid Timeline và sơ đồ Mermaid Clue-to-Clue / Clue-to-Suspect.
-  2. `level-XX.md`: Hợp đồng đối chất, phân bổ ứng dụng, mồi nhử thông báo, bảng `nodes[]` & `edges[]` (`CaseKnowledgeGraph`), khóa giải đố và tiêu chí bàn giao.
+  2. `level-XX.md`: Hợp đồng đối chất, phân bổ ứng dụng, mồi nhử thông báo, `knowledgeGraph` (`nodes[]`, `edges[]`, `evidence[]`, `combinedEvidence[]`), khóa giải đố và tiêu chí bàn giao.
   3. `level-XX-phone-data.md`: Toàn bộ kịch bản lời thoại và bản ghi ứng dụng trong phạm vi 2-3 ngày quanh `D-Day` (chiếm ít nhất 75% bản ghi sinh hoạt/giải oan ở mỗi danh sách có clue). Tuyệt đối không tạo file `level-XX-history.md`; dữ liệu quá khứ sâu do developer nạp từ shared mock fixtures.
 - **Chuẩn Xưng hô Tiếng Việt Tự nhiên Theo Nhân khẩu học (`Standard Vietnamese Pronouns`)**:
   - Khi sinh lời thoại, tin nhắn chat, SMS, ghi chú, email hoặc lời nhắn chuyển khoản trong `level-XX-phone-data.md`, toàn bộ nhân vật bắt buộc tuân thủ chuẩn xưng hô tiếng Việt tự nhiên (`anh`, `em`, `chị`, `cô`, `chú`, `bác`, `con`, `cháu`, `mày`, `tao`, `sếp`, `mình`, `bạn`) khớp chính xác với độ tuổi và vai vế nhân khẩu học đã định nghĩa trong `husband-profile.md` và `level-XX-storyboard.md`.
   - Ví dụ: Nếu người chồng (29 tuổi) nhắn tin cho người lớn tuổi hơn (chị gái 33 tuổi, sếp 38 tuổi, đồng nghiệp đàn chị 32 tuổi), đại từ tự xưng của chồng BẮT BUỘC là `em` và gọi đối phương là `chị` / `anh` / `sếp`. Nếu nhắn cho mẹ/bố, chồng xưng `con`. Tuyệt đối không để xảy ra lỗi xưng hô ngược vai vế hoặc mâu thuẫn ngay trong cùng một câu (như gọi `"Anh Tuấn ơi"` nhưng lại tự xưng `"giúp anh nhé"`).
 - **Thông báo Shopoo khớp lịch sử đơn hàng**: Khi màn có dữ liệu `ecommerce`, soạn thông báo cập nhật đơn từ các sự kiện của đơn hàng đã xác định, gồm cả đơn sinh hoạt/giải oan; ghi trong `level-XX-phone-data.md`. Mỗi thông báo loại `order` phải chỉ rõ Record ID của đơn nguồn và `orderId` theo hợp đồng app hiện có. Nội dung phải khớp sản phẩm, shop, mã vận đơn, người nhận, địa chỉ và số tiền khi được nhắc; thời điểm thông báo không trước sự kiện tương ứng, không sau lúc kiểm tra máy.
-- **Chuyển thành Đồ thị Tri thức (System Scope 1C) & Bộ câu hỏi Đối chất (`confrontationScript`)**: Mọi sự kiện và dấu vết phải được ánh xạ thành mạng lưới Nodes (`suspect`, `alias`, `bridge_id`, `record_clue`, `timeline_slot`) và Edges (`uses_alias`, `bridges_identity`, `occurred_at`, `contradicts_alibi`) trong `level-XX.md`, đồng bộ 100% với sơ đồ Mermaid tại `level-XX-storyboard.md`. Sau khi chốt `requiredSmokingGunEdgeIds`, thiết kế tương ứng từng beat trong mục `3.4` (`confrontationScript`) với đầy đủ 2 biến thể câu hỏi (`unverifiedWifeLine` sơ hở khi thiếu EVD và `wifeLine` đầy đủ khi đủ EVD).
+- **Chuyển thành Đồ thị Tri thức (System Scope 1C) & Bộ câu hỏi Đối chất (`confrontationScript`)**: Mọi sự kiện và dấu vết phải được ánh xạ thành mạng lưới Nodes (`suspect`, `alias`, `bridge_id`, `record_clue`, `timeline_slot`) và Edges (`uses_alias`, `bridges_identity`, `occurred_at`, `contradicts_alibi`) trong `level-XX.md` (dữ liệu chạy: `meta.json` trường `knowledgeGraph`), đồng bộ 100% với sơ đồ Mermaid tại `level-XX-storyboard.md`. Chốt câu hỏi trước (mỗi câu một ý), gán mỗi dây đúng cho một `beatId`, chấm `evidence[]`, rồi viết mục `3.3`-`3.4`.
 
 ## 3. Kết nối rất tinh tế, nhưng có thể kiểm chứng
 
@@ -54,8 +54,17 @@ Mỗi màn chơi bắt đầu bằng việc thiết kế file [level-XX-storyboa
 - Kiểm tra toàn bộ lời thoại tiếng Việt trong `level-XX-phone-data.md`: đại từ xưng hô (`anh/em/chị/con/mày/tao...`) và khẩu khí viết tắt phải khớp 100% với độ tuổi, vai vế của từng nhân vật đối thoại với người chồng.
 - Nếu có `ecommerce`, đối chiếu từng thông báo với đơn nguồn theo **Thông báo Shopoo khớp lịch sử đơn hàng** ở mục 2.
 - Ít nhất một đường giải đầy đủ qua dữ liệu nhìn thấy; người chơi có thể bắt đầu từ thứ tự khác. Không phụ thuộc ảnh chưa tạo hoặc trường/màn chưa tồn tại.
-- Kiểm tra bộ câu hỏi đối chất `### 3.4` (`confrontationScript`) ở cả hai trạng thái cho từng beat: (1) khi **chưa nối đủ EVD**, `unverifiedWifeLine` không spoil thông tin từ cạnh thiếu và `onFalse` cãi lại hợp lý, không mâu thuẫn beat trước; (2) khi **đã nối đủ EVD**, `wifeLine` bóc trần mượt mà từ câu cãi trước của chồng mà không lặp lại tiền đề cũ; toàn bộ lời thoại không dùng em-dash / en-dash (`U+2014` / `U+2013`).
-- Khi sửa bản ghi hoặc ý nghĩa clue, truy ngược sơ đồ Mermaid trong `level-XX-storyboard.md`, các cạnh `edges[]`, `requiredSmokingGunEdgeIds`, gợi ý, lời đối chất (`unverifiedWifeLine`, `wifeLine`, `onTrue`, `onFalse`) và kết thúc phụ thuộc; cập nhật đồng bộ trên cả 3 file của màn chơi.
+- Kiểm tra 9 quy tắc chứng cứ cho mục `3.3`, `3.4` và `5.2`:
+  1. Mỗi câu hỏi một ý, không trùng ý; thứ tự ai -> quan hệ/động cơ -> ở đâu.
+  2. Mỗi câu có chứng cứ `undeniable`; số câu đúng theo màn (2 / 3 / 4 / tối đa 5).
+  3. Mỗi proof nối được bằng dây đúng của chính câu đó (bắc cầu); không dựa vào dây câu khác.
+  4. Cặp ghép (nếu có) gồm 2 chứng cứ `deniable` cùng câu và đủ sức kết luận khi đi cùng nhau.
+  5. Thiếu chứng cứ thì chồng thoát; có chứng cứ chối được thì `onFalse` hoặc `deniedReplies` không chối ngược điều đã nối, và cớ mới gợi ý phần thiếu.
+  6. `wifeLine` / `combinedWifeLine` chỉ nêu dữ kiện có trong mọi proof kích hoạt nó; `unverifiedWifeLine` không lộ dây chưa nối hay tên thật.
+  7. `contradicts_alibi` được chấm độ mạnh riêng, không mặc định `undeniable`.
+  8. Dự kiến bảng đúng: dây đỏ là nhóm chứng cứ `undeniable`, còn lại vàng, dây mâu thuẫn có `≠`.
+  9. Mọi dây đúng thuộc đúng một câu hỏi.
+- Khi sửa bản ghi hoặc ý nghĩa clue, truy ngược sơ đồ Mermaid trong `level-XX-storyboard.md`, `edges[]`, `evidence[]`, gợi ý, lời đối chất (`unverifiedWifeLine`, `wifeLine`, `combinedWifeLine`, `onTrue`, `onFalse`, `deniedReplies`) và kết thúc phụ thuộc; cập nhật đồng bộ trên cả 3 file của màn chơi.
 
 Script chỉ kiểm tra cấu trúc, danh mục và một số cụm từ spoil. PASS không chứng minh tính tinh tế, nhân quả hoặc khả năng giải; phải đọc duyệt thủ công và báo phần chưa kiểm chứng.
 
