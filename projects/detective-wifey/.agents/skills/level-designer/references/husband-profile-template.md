@@ -61,3 +61,15 @@ husband: <mã_chồng> # ví dụ: husband_01 (thư mục: husband-01). Mã luô
 | **Màn 2** | <Tên/chủ đề màn 2> | <Rút kinh nghiệm màn 1: xóa/đổi cách liên lạc, đặt 1 mã khóa PIN ứng dụng, giấu qua kênh công việc/giao hàng> | `<cheating \| innocent \| sugar_relationship>` |
 | **Màn 3** | <Tên/chủ đề màn 3> | <Cảnh giác cao độ: 2 lớp khóa bảo mật, ảnh phản chiếu, hóa đơn ẩn, điều hướng qua nhiều ứng dụng> | `<cheating \| innocent \| sugar_relationship>` |
 
+---
+
+## 5. Chuỗi Màn & Tên Lưu Qua Các Màn
+
+*Theo [quy tắc điện thoại nối tiếp](level-design-rules.md#8-điện-thoại-nối-tiếp-giữa-các-màn).*
+
+- **Chuỗi màn**: <ví dụ: `level_00` (bắt đầu mới) -> `level_01` -> `level_02` -> `level_03`>
+
+| Mã người | Người thật | Số điện thoại | Tên lưu Màn 0 | Tên lưu Màn 1 | Tên lưu Màn 2 | Tên lưu Màn 3 | Lý do đổi tên / xóa |
+|---|---|---|---|---|---|---|---|
+| `<person_id>` | <Họ tên> | `<số>` | `<tên>` | `<tên>` | `<tên>` | `<tên>` | <lý do trong truyện hoặc -> |
+

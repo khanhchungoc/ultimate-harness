@@ -23,6 +23,8 @@ level: <0 | 1 | 2 | 3>
 
 ## 2. Kịch bản Tương tác Theo Dòng thời gian (Chronological Interaction Storyboard)
 
+*Nối từ: <`level_0<N-1>` | bắt đầu mới>. Bảng chỉ gồm sự kiện mới; nội dung mang sang theo [quy tắc điện thoại nối tiếp](level-design-rules.md#8-điện-thoại-nối-tiếp-giữa-các-màn), phần đổi ghi tại mục 1.3 của [level-0<N>.md](level-0<N>.md).*
+
 *Liệt kê theo trình tự thời gian từ quá khứ gần đến thời điểm kiểm tra máy (`D-Day`). Bao gồm cả chuỗi sự kiện vụ án (`EVT-*`) và hoạt động sinh hoạt/giải oan đời thường (`ACT-*`):*
 
 | Thứ tự / ID | Thời điểm | Chồng tương tác với ai | Họ làm gì cùng nhau / cho nhau (ăn uống, mua sắm, công việc, khách sạn, chuyển tiền, chat...) | Địa điểm & Vật phẩm trao tay (Ai giữ trước -> sau) | Qua Ứng dụng nào (`appId`) | Mã Bản ghi / Manh mối sinh ra (`Record ID` / `Clue ID`) | Sự thật ngầm vs Vỏ bọc hiển thị |

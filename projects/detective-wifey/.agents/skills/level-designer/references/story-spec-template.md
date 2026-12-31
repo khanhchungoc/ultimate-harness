@@ -20,6 +20,18 @@ level: <0 | 1 | 2 | 3>
 - **Bản chất Câu chuyện**: <1-2 đoạn văn giải thích rõ bản chất thực sự của vụ việc ở màn này: người chồng thực sự đang làm gì, với ai, và thủ đoạn che giấu nâng cấp thế nào so với màn trước>
 - **Storyboard & Sơ đồ Dòng thời gian**: Xem chi tiết nhân khẩu học nghi phạm, kịch bản tương tác theo dòng thời gian (ai làm gì với ai, qua app nào) và sơ đồ Mermaid tại [level-0<N>-storyboard.md](level-0<N>-storyboard.md).
 
+### 1.3. Nối tiếp Điện thoại
+*Theo [quy tắc điện thoại nối tiếp](level-design-rules.md#8-điện-thoại-nối-tiếp-giữa-các-màn). Vụ án không có màn trước: ghi "bắt đầu mới" và để trống bảng.*
+
+- **Nối từ màn nào (`previous`)**: <`level_0<N-1>` | bắt đầu mới>
+- **Phần thêm**: xem [level-0<N>-phone-data.md](level-0<N>-phone-data.md). App mở thêm: <app_id | không>
+- **Chứng cứ cũ dùng lại (`reusesEarlierRecord: true`)**: <nodeId | không>
+- **Số dư ngân hàng**: <số dư màn trước + giao dịch mới = số dư màn này>
+
+| Phần đổi: App / Record ID cũ | `remove` hoặc `update` | Giá trị mới | Lý do trong truyện (`reason`) |
+|---|---|---|---|
+| `<app_id>` / `<record_id>` | <`remove` hoặc `update`> | <giá trị mới hoặc -> | <lý do> |
+
 ---
 
 ## 2. Danh sách Nghi phạm & Danh mục Đối tượng Nhìn thấy
@@ -179,7 +191,7 @@ level: <0 | 1 | 2 | 3>
 - Mỗi màn chơi gồm **đúng 3 files**:
   1. `level-0<N>-storyboard.md`: Nhân khẩu học nghi phạm, kịch bản tương tác theo thời gian, sơ đồ Mermaid Timeline và sơ đồ Mermaid Clue-to-Clue / Clue-to-Suspect.
   2. `level-0<N>.md`: Hồ sơ đặc tả pháp y và bảng Nodes, Edges và Evidence.
-  3. `level-0<N>-phone-data.md`: Kịch bản chi tiết lời thoại và bản ghi trong khoảng thời gian D-Day $\pm$ 2-3 ngày, đảm bảo $\ge 75\%$ bản ghi sinh hoạt/giải oan. Tuyệt đối không tạo file `history.md` (dữ liệu nền quá khứ sâu do dev nạp từ shared mock fixtures).
+  3. `level-0<N>-phone-data.md`: Kịch bản chi tiết lời thoại và bản ghi mới (chỉ phần thêm ở mục 1.3) trong khoảng thời gian D-Day $\pm$ 2-3 ngày, đảm bảo $\ge 75\%$ bản ghi sinh hoạt/giải oan. Tuyệt đối không tạo file `history.md` (dữ liệu nền quá khứ sâu do dev nạp từ shared mock fixtures).
 - Toàn bộ lời thoại, tin nhắn, ghi chú, chuyển khoản tiếng Việt trong `level-0<N>-phone-data.md` phải tuân thủ đúng nhân khẩu học (tuổi tác, vai vế) và chuẩn xưng hô tiếng Việt tự nhiên (`anh/em/chị/cô/chú/con...`).
 
 ### 7.3. Tiêu chí Nghiệm thu Pháp y

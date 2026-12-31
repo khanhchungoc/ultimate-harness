@@ -111,6 +111,8 @@ Tất cả các câu chuyện, tình huống và văn phong phải bám sát đ�
   - Mượn cớ "đặt hàng hộ đồng nghiệp để áp mã Freeship Extra".
   - Lập tài khoản ảo trên diễn đàn, hội nhóm Sugar Baby / Sugar Daddy.
 
+- **Giữ không khí hài, không gây tội lỗi**: Không dùng thai kỳ, con nhỏ, bệnh tật hay bạo lực để tạo kịch tính. Vợ luôn ở thế mạnh, nhất là ở phần kết: lời của vợ dí dỏm và dứt khoát, không van xin, không kể khổ. Bí mật của vợ, nếu có, là tin vui của chính cô ấy (ví dụ được thăng chức).
+
 ### 3.2. Quy tắc Xưng Hô Tiếng Việt Chuẩn Nhân Khẩu Học, Viết Tắt & Lối Sống Theo Persona
 *Mọi tương tác tiếng Việt (tin nhắn chat, SMS, email, ghi chú, nội dung chuyển khoản) bắt buộc tuân thủ chuẩn xưng hô tiếng Việt tự nhiên dựa trên tuổi tác và vai vế giữa người chồng với người đối thoại:*
 
@@ -164,9 +166,10 @@ Tất cả các câu chuyện, tình huống và văn phong phải bám sát đ�
 |---|---|---|---|
 | **Mục tiêu suy luận** | Làm quen vòng lặp ghim & đối chất | Ghép nối 2-3 ứng dụng, giải 1 mã khóa PIN | Đối chiếu mốc thời gian, ảnh phản chiếu, 2 mã khóa |
 | **Số app có manh mối** | 3-4 apps | 5-6 apps | 8-11 apps |
+| **App mở** | Theo [nối tiếp](#8-điện-thoại-nối-tiếp-giữa-các-màn): chỉ tăng | Chỉ tăng | Chỉ tăng |
 | **Số mã khóa (Lock Challenges)** | **0 locks** | **1 lock** (PIN App hoặc Chat ẩn) | **2 locks** (PIN App + Thư mục ẩn / Két tiền) |
 | **Số lượt nghi ngờ tối đa** | **5 strikes** | **4 strikes** | **3 strikes** |
-| **Số chứng cứ không thể chối cãi (= số câu hỏi)** | **3** | **4** | **tối đa 5** |
+| **Số chứng cứ không thể chối cãi (= số câu hỏi)** | **3** | **3-4** | **4-5** |
 | **Thời gian giải án trung bình**| 3-5 phút | 5-8 phút | 8-12 phút |
 | **Đặc điểm manh mối** | Manh mối gián tiếp, chuỗi ngắn và gợi ý nguồn rõ | Mã khóa từ ngày kỷ niệm, lịch sử di chuyển (100% gián tiếp) | Phản chiếu gương/kính, hóa đơn ẩn trong spam (100% gián tiếp) |
 
@@ -219,3 +222,32 @@ Và kiểm tra hợp lệ bộ hồ sơ cốt truyện (kiểm tra cả `husband
 ```bash
 python -B .agents/skills/level-designer/scripts/sync_clues.py verify-spec "<đường_dẫn_file_spec>.md"
 ```
+
+---
+
+## 8. Điện thoại nối tiếp giữa các màn
+
+*Áp dụng cho mọi người chồng và mọi vụ án. Đây là SSOT; mẫu và hồ sơ màn chỉ liên kết, không chép lại.*
+
+Người viết không chép điện thoại cũ. Mỗi màn khai 3 phần, game tự ghép: **điện thoại màn này = điện thoại màn trước + phần thêm + phần đổi**.
+
+| Phần | Nội dung | Dữ liệu |
+|---|---|---|
+| **Nối từ màn nào** | Màn đứng trước, hoặc "bắt đầu mới" (vụ án không có màn trước) | `previous` |
+| **Phần thêm** | Bản ghi mới; tin mới trong chat cũ tự nối vào cuối chat đó | dữ liệu của màn |
+| **Phần đổi** | Bản ghi cũ bị xóa hoặc sửa (ví dụ đổi tên). Bắt buộc ghi lý do | `changes.json`: `remove` / `update` + `reason` |
+
+Mỗi người chồng có một chuỗi màn riêng, hai chuỗi không lẫn dữ liệu.
+
+### 8.1. Quy tắc cho mọi màn
+
+1. Màn sau giữ toàn bộ nội dung màn trước ở mọi app. Nội dung mới nằm trên cùng theo thời gian.
+2. Nội dung chỉ mất hoặc đổi tên khi truyện có lý do, ghi ở phần đổi.
+3. Chứng cứ cũ không tính cho câu hỏi mới, trừ khi màn đó khai báo dùng lại. Chỉ khi cố ý dùng lại manh mối cũ, đặt `reusesEarlierRecord: true` trên node của đồ thị.
+4. App đã mở thì không khóa lại. Mỗi màn chỉ mở thêm. Khóa giải đố (mục 5) không phải là đóng app.
+5. Một người giữ một mã trong mọi màn của cùng người chồng.
+6. Bản ghi mới phải có ngày sau màn trước. Nếu ngày cũ hơn, ghi `backdatedReason` trên bản ghi: lý do trước đó người chơi không thấy.
+7. Màn sau coi như vợ đã tha thứ ở màn trước.
+8. Tin cũ được tính là đã đọc. Chỉ nội dung mới có dấu chưa đọc.
+
+**Số dư ngân hàng**: số dư màn này = số dư màn trước + các giao dịch mới.

@@ -9,9 +9,11 @@ Trước khi thiết kế Màn 1 của một người chồng mới (hoặc khi 
 2. **Mỏ neo Pháp y Người Vợ ("Nóc Nhà" Physical Anchors)**: Ghi rõ tuổi của vợ, địa chỉ nhà chung, cỡ quần áo/giày dép, món ăn yêu thích/dị ứng, ngày kỷ niệm cưới và quy tắc tài chính gia đình trong `husband-profile.md`. Nhờ đó, các manh mối lệch size quà tặng, giao hàng sai địa chỉ hoặc đặt món vợ dị ứng ở các màn sau có căn cứ suy luận công bằng.
 3. **Vòng tròn Nhân vật Cố định & Lộ trình Tiến hóa (Recurring Cast & Escalation Arc)**: Giữ nguyên nhân khẩu học và avatar của các nhân vật cố định (Vợ, Mẹ ruột, Bạn thân, Sếp) qua các màn. Cấp độ che giấu của chồng phải tiến hóa hợp lý từ Màn 1 (ngụy trang danh bạ đơn giản, 0 khóa) -> Màn 2 (rút kinh nghiệm, cài 1 khóa PIN, giấu qua kênh công việc/giao nhận) -> Màn 3 (2 khóa bảo mật, dấu vết gián tiếp đa tầng).
 
+4. **Nối tiếp giữa các màn**: Trước khi viết Màn 2 trở đi (hoặc Màn 1 có Màn 0), đọc bộ hồ sơ các màn trước trong chuỗi và áp dụng [quy tắc điện thoại nối tiếp](level-design-rules.md#8-điện-thoại-nối-tiếp-giữa-các-màn). Chỉ viết phần thêm và phần đổi.
+
 ## 1. Storyboard Dòng thời gian, Nhân khẩu học & Sơ đồ Mermaid (`level-XX-storyboard.md`)
 
-Mỗi màn chơi bắt đầu bằng việc thiết kế file [level-XX-storyboard.md](storyboard-template.md) trước khi viết đặc tả kỹ thuật và dữ liệu thoại:
+Mỗi màn chơi bắt đầu bằng việc thiết kế file [level-XX-storyboard.md](storyboard-template.md) trước khi viết đặc tả kỹ thuật và dữ liệu thoại. Nếu màn nối từ màn trước, storyboard chỉ kể sự kiện mới; dấu vết cũ chỉ nhắc Record ID khi màn này dùng đến:
 1. **Nhân khẩu học Nghi phạm & Nhân vật (`Suspect & Cast Personas`)**: Xác định rõ họ tên thật, tuổi tác, giới tính, nghề nghiệp, mối quan hệ với người chồng, vỏ bọc ngụy trang và khẩu khí của toàn bộ nghi phạm (cả thủ phạm lẫn bẫy nghi ngờ) và người liên hệ trong màn.
 2. **Kịch bản Tương tác Theo Dòng thời gian (`Chronological Interaction Storyboard`)**: Liệt kê theo trình tự thời gian từ quá khứ gần đến lúc kiểm tra máy (`D-Day`):
    - Ai tương tác với người chồng (`EVT-*` cho sự kiện vụ án, `ACT-*` cho sinh hoạt đời thường/giải oan).
@@ -26,7 +28,7 @@ Mỗi màn chơi bắt đầu bằng việc thiết kế file [level-XX-storyboa
 - **Chuẩn gói 3 file mỗi màn chơi (+ 1 file `husband-profile.md` dùng chung)**:
   1. `level-XX-storyboard.md`: Nhân khẩu học nghi phạm, bảng tương tác theo dòng thời gian, sơ đồ Mermaid Timeline và sơ đồ Mermaid Clue-to-Clue / Clue-to-Suspect.
   2. `level-XX.md`: Hợp đồng đối chất, phân bổ ứng dụng, mồi nhử thông báo, `knowledgeGraph` (`nodes[]`, `edges[]`, `evidence[]`, `combinedEvidence[]`), khóa giải đố và tiêu chí bàn giao.
-  3. `level-XX-phone-data.md`: Toàn bộ kịch bản lời thoại và bản ghi ứng dụng trong phạm vi 2-3 ngày quanh `D-Day` (chiếm ít nhất 75% bản ghi sinh hoạt/giải oan ở mỗi danh sách có clue). Tuyệt đối không tạo file `level-XX-history.md`; dữ liệu quá khứ sâu do developer nạp từ shared mock fixtures.
+  3. `level-XX-phone-data.md`: Chỉ chứa [phần thêm](level-design-rules.md#8-điện-thoại-nối-tiếp-giữa-các-màn) của màn: kịch bản lời thoại và bản ghi mới. Phạm vi 2-3 ngày quanh `D-Day` và tỷ lệ ít nhất 75% bản ghi sinh hoạt/giải oan ở mỗi danh sách có clue chỉ tính trên phần thêm. Không chép lại bản ghi của màn trước. Tuyệt đối không tạo file `level-XX-history.md`; dữ liệu quá khứ sâu do developer nạp từ shared mock fixtures.
 - **Chuẩn Xưng hô Tiếng Việt Tự nhiên Theo Nhân khẩu học (`Standard Vietnamese Pronouns`)**:
   - Khi sinh lời thoại, tin nhắn chat, SMS, ghi chú, email hoặc lời nhắn chuyển khoản trong `level-XX-phone-data.md`, toàn bộ nhân vật bắt buộc tuân thủ chuẩn xưng hô tiếng Việt tự nhiên (`anh`, `em`, `chị`, `cô`, `chú`, `bác`, `con`, `cháu`, `mày`, `tao`, `sếp`, `mình`, `bạn`) khớp chính xác với độ tuổi và vai vế nhân khẩu học đã định nghĩa trong `husband-profile.md` và `level-XX-storyboard.md`.
   - Ví dụ: Nếu người chồng (29 tuổi) nhắn tin cho người lớn tuổi hơn (chị gái 33 tuổi, sếp 38 tuổi, đồng nghiệp đàn chị 32 tuổi), đại từ tự xưng của chồng BẮT BUỘC là `em` và gọi đối phương là `chị` / `anh` / `sếp`. Nếu nhắn cho mẹ/bố, chồng xưng `con`. Tuyệt đối không để xảy ra lỗi xưng hô ngược vai vế hoặc mâu thuẫn ngay trong cùng một câu (như gọi `"Anh Tuấn ơi"` nhưng lại tự xưng `"giúp anh nhé"`).
@@ -42,12 +44,13 @@ Mỗi màn chơi bắt đầu bằng việc thiết kế file [level-XX-storyboa
 - Mỗi quan hệ có ít nhất một ca đạt và một ca không đạt. Xét tin không liên quan trong cùng hội thoại, chỉ ghim tên liên hệ, thiếu hoặc khác định danh; thêm/bỏ tin quyết định phải thay đổi trạng thái xác thực tương ứng.
 - Thông tin đời thường trong từng nguồn đứng riêng vẫn có nghĩa. Toàn chuỗi mới thu hẹp kết luận; không dùng thoại tự khai quan hệ, tự kể che giấu, nhãn nghi phạm hay thông báo tiết lộ đáp án.
 - Để người chơi đọc được giải thích vô tội của bẫy nghi ngờ trước đối chất.
-- Lập danh mục riêng cho mọi người, bí danh, nhóm và tài khoản dịch vụ nhìn thấy, kể cả sinh hoạt/giải oan tại mục 2.1 của `level-XX.md`.
+- Lập danh mục riêng cho mọi người, bí danh, nhóm và tài khoản dịch vụ nhìn thấy, kể cả sinh hoạt/giải oan tại mục 2.1 của `level-XX.md`. Đối tượng mang sang từ màn trước không đổi thì tham chiếu danh mục màn trước.
 
 ## 4. Đọc duyệt ngữ nghĩa trước bàn giao
 
 Đọc theo dòng thời gian thật từ `level-XX-storyboard.md` và đi ngược từ thông báo khởi phát:
 
+- Nếu màn nối từ màn trước, đọc điện thoại đã ghép (màn trước + phần thêm + phần đổi) theo [quy tắc điện thoại nối tiếp](level-design-rules.md#8-điện-thoại-nối-tiếp-giữa-các-màn): ngày, mã người, số dư, app mở và chứng cứ cũ không thắng câu hỏi mới.
 - Chuẩn bị trước hành động, giao hàng trước lấy hàng, quyền giữ/trao vật rõ; các cuộc gặp không mâu thuẫn. Ghi khoảng trống nếu chưa kiểm chứng được quãng di chuyển, không tự đặt thời gian hành trình.
 - Ngày, giờ, tên, số, địa điểm, tiền, trạng thái và đồ vật khớp giữa `husband-profile.md`, `level-XX-storyboard.md`, `level-XX.md` và `level-XX-phone-data.md`; không có dữ liệu sau lúc kiểm tra máy.
 - Mỗi thông báo khởi phát trùng nguyên văn và đúng phút với tin nhắn trong luồng nguồn. Lời giới thiệu màn (`storySnippet`, briefing) không nêu tên đồ vật, người hay chi tiết người chơi phải tự tìm ra.

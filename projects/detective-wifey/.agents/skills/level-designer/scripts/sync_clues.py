@@ -216,7 +216,7 @@ def cmd_add(args):
     print(f"[Success] Added {clue_id} to {inv_file.name}")
 
 
-LEVEL_QUESTION_COUNT = {0: (2, 2), 1: (3, 3), 2: (4, 4), 3: (1, 5)}
+LEVEL_QUESTION_COUNT = {0: (2, 2), 1: (3, 3), 2: (3, 4), 3: (4, 5)}
 
 
 def parse_tables(content: str) -> list[tuple[list[str], list[dict]]]:
