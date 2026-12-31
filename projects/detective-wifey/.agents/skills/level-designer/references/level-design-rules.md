@@ -47,14 +47,14 @@ Chọn nguồn theo [phương pháp truyện trước ứng dụng](story-first-
 - Ngân hàng chỉ hiển thị tên tài khoản pháp lý (ví dụ: `Nguyen Thi Thu Huong`). Người chơi phải tự đối chiếu với danh bạ, email, hoặc kênh chat công ty để nhận ra đây chính là "Hương Đồng Nghiệp".
 
 ### 1.6. Đồ thị Tri thức, Chứng cứ & Bóc trần Danh tính (`knowledgeGraph`)
-Hành vi trong game (nối thẻ, bắc cầu, thông báo, màu dây, dấu `≠`) thuộc US-015 và US-016 trong `.agent-artifacts/requirements/output/epic-03-wife-notebook-verdict-social-sharing/`. Định nghĩa thuật ngữ thuộc `.agent-artifacts/project-knowledge-base/glossary/investigation-glossary.md`. Không chép lại ở hồ sơ màn.
+Hành vi trong game (nối thẻ, bắc cầu, thông báo, màu dây) thuộc US-015 và US-016 trong `.agent-artifacts/requirements/output/epic-03-wife-notebook-verdict-social-sharing/`. Định nghĩa thuật ngữ thuộc `.agent-artifacts/project-knowledge-base/glossary/investigation-glossary.md`. Không chép lại ở hồ sơ màn.
 
 - **Đơn vị**: thẻ -> dây -> chứng cứ. Game chấm chứng cứ, không đếm dây.
 - **`edges[]` chỉ chứa dây đúng**, mỗi dây thuộc **đúng một** câu hỏi (`beatId`). Không còn cờ smoking gun.
 - **`evidence[]`**: mỗi dòng có `beatId`, `strength` (`undeniable` | `deniable`) và `proofs`. Mỗi proof là một tập thẻ (node) phải nằm chung nhóm; nhiều proof nghĩa là chỉ cần một (OR). Khai `unmasksSuspectId` khi chứng cứ làm lộ tên thật.
 - **Bắc cầu** chỉ qua dây đúng của cùng câu hỏi. Ba thẻ cần 2 dây và vẫn là 1 chứng cứ. Mọi proof phải nối được bằng `edges[]` của câu hỏi đó.
 - **`combinedEvidence[]` (tùy chọn)**: 2 chứng cứ chối được, cùng câu hỏi, ghép thành không thể chối cãi. Hai chứng cứ này không cần nối với nhau.
-- **Mâu thuẫn không phải độ mạnh**: `contradicts_alibi` là kiểu quan hệ (dây có `≠`); chứng cứ chứa nó vẫn có thể chối được.
+- **Mâu thuẫn không phải độ mạnh**: `contradicts_alibi` là kiểu quan hệ, bảng không đánh dấu; chứng cứ chứa nó vẫn có thể chối được.
 - **Zero-spoiler alias**: vỏ bọc (ví dụ "Khoa BE") là `alias` (`isInitialDisguise: true`), không có dây thẳng tới `suspect`. Lộ tên thật chỉ khi người chơi chứng minh qua định danh khách quan (`bridge_id`: số đầy đủ, tên tài khoản pháp lý).
 - **Mâu thuẫn ngoại phạm**: 2 bản ghi đối lập cùng mốc giờ (ví dụ tin 20:46 *"đang họp"* <-> quẹt thẻ quán ăn 20:48), nối bằng `contradicts_alibi`.
 

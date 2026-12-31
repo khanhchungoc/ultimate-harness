@@ -62,7 +62,7 @@ Mỗi màn chơi bắt đầu bằng việc thiết kế file [level-XX-storyboa
   5. Thiếu chứng cứ thì chồng thoát; có chứng cứ chối được thì `onFalse` hoặc `deniedReplies` không chối ngược điều đã nối, và cớ mới gợi ý phần thiếu.
   6. `wifeLine` / `combinedWifeLine` chỉ nêu dữ kiện có trong mọi proof kích hoạt nó; `unverifiedWifeLine` không lộ dây chưa nối hay tên thật.
   7. `contradicts_alibi` được chấm độ mạnh riêng, không mặc định `undeniable`.
-  8. Dự kiến bảng đúng: dây đỏ là nhóm chứng cứ `undeniable`, còn lại vàng, dây mâu thuẫn có `≠`.
+  8. Dự kiến bảng đúng: dây đỏ là nhóm chứng cứ `undeniable`, còn lại vàng.
   9. Mọi dây đúng thuộc đúng một câu hỏi.
 - Khi sửa bản ghi hoặc ý nghĩa clue, truy ngược sơ đồ Mermaid trong `level-XX-storyboard.md`, `edges[]`, `evidence[]`, gợi ý, lời đối chất (`unverifiedWifeLine`, `wifeLine`, `combinedWifeLine`, `onTrue`, `onFalse`, `deniedReplies`) và kết thúc phụ thuộc; cập nhật đồng bộ trên cả 3 file của màn chơi.
 
