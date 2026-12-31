@@ -54,6 +54,7 @@ Hành vi trong game (nối thẻ, bắc cầu, thông báo, màu dây) thuộc U
 - **`evidence[]`**: mỗi dòng có `beatId`, `strength` (`undeniable` | `deniable`) và `proofs`. Mỗi proof là một tập thẻ (node) phải nằm chung nhóm; nhiều proof nghĩa là chỉ cần một (OR). Khai `unmasksSuspectId` khi chứng cứ làm lộ tên thật.
 - **Bắc cầu** chỉ qua dây đúng của cùng câu hỏi. Ba thẻ cần 2 dây và vẫn là 1 chứng cứ. Mọi proof phải nối được bằng `edges[]` của câu hỏi đó.
 - **`combinedEvidence[]` (tùy chọn)**: 2 chứng cứ chối được, cùng câu hỏi, ghép thành không thể chối cãi. Hai chứng cứ này không cần nối với nhau.
+- **Điểm chung nhìn thấy (Màn 1)**: mỗi câu hỏi có ít nhất một đường thắng mà hai thẻ cùng mang một chi tiết đọc được (số điện thoại, tên, món ăn, ngày kỷ niệm). Không bắt người chơi nhớ hay so giờ; so giờ chỉ là đường phụ, và chỉ được bắt buộc từ Màn 2. Màn 0 được miễn khi hướng dẫn chỉ tận thẻ. Điểm chung phải cần một bước nhận ra (ví dụ "cơm niêu" <-> `COM NIEU PHO CO`), không chép nguyên tên quán và giờ vào cả hai thẻ.
 - **Mâu thuẫn không phải độ mạnh**: `contradicts_alibi` là kiểu quan hệ, bảng không đánh dấu; chứng cứ chứa nó vẫn có thể chối được.
 - **Zero-spoiler alias**: vỏ bọc (ví dụ "Khoa BE") là `alias` (`isInitialDisguise: true`), không có dây thẳng tới `suspect`. Lộ tên thật chỉ khi người chơi chứng minh qua định danh khách quan (`bridge_id`: số đầy đủ, tên tài khoản pháp lý).
 - **Mâu thuẫn ngoại phạm**: 2 bản ghi đối lập cùng mốc giờ (ví dụ tin 20:46 *"đang họp"* <-> quẹt thẻ quán ăn 20:48), nối bằng `contradicts_alibi`.
