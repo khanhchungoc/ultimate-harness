@@ -156,7 +156,15 @@ Tất cả các câu chuyện, tình huống và văn phong phải bám sát đ�
    - `opening`: đúng 1 lựa chọn, chồng trả lời `confident`.
    - Mỗi `beat`: đúng 1 lựa chọn `isLead: true` và 1-2 bẫy nghi ngờ (không `isLead`, chỉ có `onFalse` khớp roast của bẫy đó); `slot` (`up`, `left`, `right`, `down`) duy nhất trong beat.
    - `ending`: phán quyết `outcome: "divorce" | "forgive"`. Bí mật của vợ (nếu có) chỉ nói ở bước này.
-   - Vợ chuyển xưng hô từ `em` sang `tôi` - `anh` (giận lạnh); dùng `{{husband.shortName}}`; **cấm em-dash / en-dash (`U+2014` / `U+2013`)** trong mọi lời thoại.
+   - Vợ giữ xưng hô `em` - `anh` suốt đối chất, kể cả khi giận; dùng `{{husband.shortName}}`; **cấm em-dash / en-dash (`U+2014` / `U+2013`)** trong mọi lời thoại.
+8. **Thoại theo thẻ và dây nối** (mỗi câu hỏi 3 mức, không viết câu riêng cho từng tổ hợp thẻ):
+   - Thiếu thẻ: vợ hỏi `unverifiedWifeLine`, chồng đáp `onFalse`.
+   - Đủ thẻ của một proof nhưng chưa nối đúng: chồng đáp `unlinkedReply` (`smug`), cớ gợi ý còn thiếu dây.
+   - Dây đúng: `wifeLine` và `onTrue`.
+   - `bonusReply` (tùy chọn, tối đa 1 mỗi màn): thay `wifeLine` và `onTrue` khi bảng có thêm một dây "à, ra thế" (`edgeId`).
+   - `wrongSuspect` (nên có): thẻ duy nhất khi cáo buộc nhầm người; người có câu bẫy riêng thì dùng câu bẫy.
+9. **Ngân sách giọng đọc**: mỗi câu hỏi 2 câu của vợ và 3 phản ứng của chồng; mỗi bẫy 2 câu. `combinedWifeLine`, `deniedReplies` và `bonusReply` là phần thêm, chỉ viết khi cần. Duyệt chữ xong mới thu âm.
+10. **Giọng hài**: đọc `.agent-artifacts/requirements/stories/humor-style-guide.md` trong repo game trước khi viết thoại; được chép trực tiếp câu trong đó. Viết như vợ chồng nói hằng ngày, không sến, không chơi chữ lãng mạn.
 
 ---
 

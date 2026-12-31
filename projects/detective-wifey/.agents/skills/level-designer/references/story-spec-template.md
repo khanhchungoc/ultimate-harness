@@ -80,18 +80,25 @@ level: <0 | 1 | 2 | 3>
 
 #### Câu hỏi chính (`isLead: true`)
 
-| beatId | topic | choiceId / slot | unverifiedWifeLine | wifeLine | combinedWifeLine | onTrue | onFalse |
-|---|---|---|---|---|---|---|---|
-| `beat_001` | <Ai?> | `choice_002` / `up` | *"<Câu hỏi sơ hở>"* | *"<Dữ kiện chung của mọi proof undeniable>"* | - | `nervous`: *"<Cớ mở đường sang câu sau>"* | `smug`: *"<Chối mặc định>"* |
-| `beat_002` | <Quan hệ / động cơ?> | `choice_005` / `up` | *"<...>"* | *"<...>"* | - | `nervous`: *"<...>"* | `smug`: *"<...>"* |
-| `beat_00K` | <Ở đâu?> | `choice_008` / `up` | *"<...>"* | *"<...>"* | *"<Bắt buộc nếu câu có ghép, nếu không thì ->"* | `broken`: *"<Nhận tội>"* | `smug`: *"<...>"* |
+| beatId | topic | choiceId / slot | unverifiedWifeLine | wifeLine | combinedWifeLine | onTrue | onFalse (thiếu thẻ) | unlinkedReply (đủ thẻ, chưa nối) |
+|---|---|---|---|---|---|---|---|---|
+| `beat_001` | <Ai?> | `choice_002` / `up` | *"<Câu hỏi sơ hở>"* | *"<Dữ kiện chung của mọi proof undeniable>"* | - | `nervous`: *"<Cớ mở đường sang câu sau>"* | `smug`: *"<Chối mặc định>"* | `smug`: *"<Cớ gợi ý còn thiếu dây>"* |
+| `beat_002` | <Quan hệ / động cơ?> | `choice_005` / `up` | *"<...>"* | *"<...>"* | - | `nervous`: *"<...>"* | `smug`: *"<...>"* | `smug`: *"<Cớ gợi ý còn thiếu dây>"* |
+| `beat_00K` | <Ở đâu?> | `choice_008` / `up` | *"<...>"* | *"<...>"* | *"<Bắt buộc nếu câu có ghép, nếu không thì ->"* | `broken`: *"<Nhận tội>"* | `smug`: *"<...>"* | `smug`: *"<Cớ gợi ý còn thiếu dây>"* |
 
-#### Mở màn, bẫy nghi ngờ và kết thúc
+#### Lời thưởng (`bonusReply`, tùy chọn)
+
+| choiceId | edgeId | wifeLine | Phản ứng của chồng |
+|---|---|---|---|
+| `choice_008` | `edge_<id>` | *"<Chốt thêm bằng dây à, ra thế>"* | `broken`: *"<Hết đường chối>"* |
+
+#### Mở màn, bẫy nghi ngờ, nhầm người và kết thúc
 
 | Bước | choiceId / slot | wifeLine | Phản ứng của chồng |
 |---|---|---|---|
-| `opening` (đúng 1 lựa chọn) | `choice_001` / `up` | *"{{husband.shortName}}, anh có gì giấu tôi không?"* | `confident`: *"<Câu chối ban đầu>"* |
+| `opening` (đúng 1 lựa chọn) | `choice_001` / `up` | *"{{husband.shortName}}, anh có gì giấu em không?"* | `confident`: *"<Câu chối ban đầu>"* |
 | `beat_001` bẫy | `choice_003` / `left` | *"<Bẫy nghi ngờ>"* | `smug`: *"<Roast của bẫy>"* |
+| nhầm người (`wrongSuspect`) | `choice_009` / `up` | *"<Hỏi chung, không nêu tên>"* | `smug`: *"<Bảo vợ nhầm người>"* |
 | `ending` | `choice_010` / `left` (`divorce`) | *"<Chốt ly hôn>"* | `broken`: *"<Phản ứng cuối>"* |
 | `ending` | `choice_011` / `right` (`forgive`) | *"<Chốt tha thứ>"* | `broken`: *"<Phản ứng cuối>"* |
 | `epilogue` (nếu có) | - | - | <Thông báo móc nối màn sau> |
