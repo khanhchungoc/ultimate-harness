@@ -216,6 +216,113 @@ def cmd_add(args):
     print(f"[Success] Added {clue_id} to {inv_file.name}")
 
 
+LEVEL_QUESTION_COUNT = {0: (2, 2), 1: (3, 3), 2: (4, 4), 3: (1, 5)}
+
+
+def parse_tables(content: str) -> list[tuple[list[str], list[dict]]]:
+    """Return (header keys, rows) for every markdown table. A header key is the text before '('."""
+    tables: list[tuple[list[str], list[dict]]] = []
+    header: list[str] | None = None
+    for line in content.splitlines() + [""]:
+        line = line.strip()
+        if not line.startswith("|"):
+            header = None
+            continue
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip("|"))]
+        if header is None:
+            header = [c.split("(")[0].strip(" `*") for c in cells]
+            tables.append((header, []))
+        elif not all(re.fullmatch(r":?-+:?", c) for c in cells):
+            tables[-1][1].append(dict(zip(header, cells)))
+    return tables
+
+
+def table_rows(tables, *keys: str) -> list[dict]:
+    return [row for header, rows in tables if set(keys) <= set(header) for row in rows]
+
+
+def cell(row: dict, key: str) -> str:
+    value = row.get(key, "").strip().strip("`").strip()
+    return "" if value == "-" else value
+
+
+def check_evidence_contract(content: str, confrontation_text: str, level: int) -> list[str]:
+    """Check the tables of sections 3.3, 3.4 and 5.2 against the knowledgeGraph contract."""
+    errors: list[str] = []
+    tables = parse_tables(content)
+    nodes = {cell(r, "nodeId") for r in table_rows(tables, "nodeId", "type")}
+    edges = table_rows(tables, "edgeId", "beatId", "sourceNodeId", "targetNodeId")
+    evidence = table_rows(tables, "evidenceId", "beatId", "strength", "proofs")
+    leads = table_rows(parse_tables(confrontation_text), "beatId", "unverifiedWifeLine", "wifeLine")
+    beats = {cell(r, "beatId"): r for r in leads}
+
+    for name, found in (("nodes", nodes), ("edges", edges), ("evidence", evidence), ("lead questions (3.4)", beats)):
+        if not found:
+            errors.append(f"missing {name} table")
+    if errors:
+        return errors
+
+    if len(beats) != len(leads):
+        errors.append("a beatId has more than one lead question")
+    low, high = LEVEL_QUESTION_COUNT.get(level, (1, 5))
+    if not low <= len(beats) <= high:
+        errors.append(f"level {level} needs {low} to {high} questions, found {len(beats)}")
+
+    seen_edges: set[str] = set()
+    seen_pairs: set[frozenset] = set()
+    for row in edges:
+        edge_id, beat = cell(row, "edgeId"), cell(row, "beatId")
+        ends = [cell(row, "sourceNodeId"), cell(row, "targetNodeId")]
+        if beat not in beats:
+            errors.append(f"{edge_id}: unknown beatId '{beat}'")
+        if edge_id in seen_edges or frozenset(ends) in seen_pairs:
+            errors.append(f"{edge_id}: true link listed twice (one link, one question)")
+        seen_edges.add(edge_id)
+        seen_pairs.add(frozenset(ends))
+        errors.extend(f"{edge_id}: undeclared node '{n}'" for n in ends if n not in nodes)
+
+    by_id: dict[str, tuple[str, str]] = {}
+    proof_owner: dict[frozenset, str] = {}
+    for row in evidence:
+        ev_id, beat, strength = cell(row, "evidenceId"), cell(row, "beatId"), cell(row, "strength")
+        if ev_id in by_id:
+            errors.append(f"{ev_id}: duplicate evidenceId")
+        by_id[ev_id] = (beat, strength)
+        if beat not in beats:
+            errors.append(f"{ev_id}: beatId '{beat}' is not in section 3.4")
+        if strength not in ("undeniable", "deniable"):
+            errors.append(f"{ev_id}: strength must be undeniable or deniable")
+        proofs = [frozenset(p.strip() for p in span.split("+")) for span in re.findall(r"`([^`]+)`", row.get("proofs", ""))]
+        if not proofs:
+            errors.append(f"{ev_id}: no proofs")
+        for proof in proofs:
+            errors.extend(f"{ev_id}: undeclared node '{n}'" for n in sorted(proof - nodes))
+            if proof_owner.setdefault(proof, beat) != beat:
+                errors.append(f"{ev_id}: same proof is used by two questions")
+
+    combined_beats: set[str] = set()
+    for row in table_rows(tables, "beatId", "evidenceId 1", "evidenceId 2"):
+        beat, first, second = cell(row, "beatId"), cell(row, "evidenceId 1"), cell(row, "evidenceId 2")
+        combined_beats.add(beat)
+        if first == second or by_id.get(first) != (beat, "deniable") or by_id.get(second) != (beat, "deniable"):
+            errors.append(f"combined {first} + {second}: needs two different deniable items of '{beat}'")
+
+    for row in table_rows(tables, "beatId", "evidenceId", "husbandLine"):
+        beat, ev_id = cell(row, "beatId"), cell(row, "evidenceId")
+        if by_id.get(ev_id) != (beat, "deniable"):
+            errors.append(f"deniedReplies {ev_id}: needs a deniable item of '{beat}'")
+
+    for beat, row in beats.items():
+        if (beat, "undeniable") not in by_id.values():
+            errors.append(f"{beat}: no undeniable evidence")
+        for key in ("unverifiedWifeLine", "wifeLine", "onTrue", "onFalse"):
+            if not cell(row, key):
+                errors.append(f"{beat}: empty {key}")
+        if beat in combined_beats and not cell(row, "combinedWifeLine"):
+            errors.append(f"{beat}: combined evidence needs combinedWifeLine")
+    return errors
+
+
 def cmd_verify_spec(args):
     """Verify completeness and rules of a story design spec and its companion files."""
     spec_path = Path(args.spec_file)
@@ -307,32 +414,32 @@ def cmd_verify_spec(args):
 
     # 3. Check level constraints
     if level_match:
-        expected_strikes = {1: 5, 2: 4, 3: 3}.get(lvl, 3)
+        expected_strikes = {0: "none", 1: 5, 2: 4, 3: 3}.get(lvl, 3)
         print(f" - Level {lvl} Allowed Strikes ({expected_strikes}): PASS")
     else:
-        print(" - Level number: FAIL (missing 'level: <1|2|3>' in frontmatter)")
+        print(" - Level number: FAIL (missing 'level: <0|1|2|3>' in frontmatter)")
 
     # 3b. Check confrontation question set (section 3.4)
     confrontation_match = re.search(r"^###\s+3\.4\b[\s\S]*?(?=^##\s|\Z)", content, re.M)
     has_confrontation = bool(confrontation_match)
     confrontation_text = confrontation_match.group(0) if confrontation_match else ""
     confrontation_em_dash = bool(re.search(r"[\u2014\u2013]", confrontation_text))
-    missing_unverified = lvl >= 1 and "unverifiedWifeLine" not in confrontation_text
-    sg_match = re.search(r"requiredSmokingGunEdgeIds[^\n]*?(?:\n[ \t]*)?`?\[([^\]]+)\]`?", content)
-    required_sg_ids = re.findall(r"['\"](edge_[\w-]+)['\"]", sg_match.group(1)) if sg_match else []
-    missing_sg_in_script = [eid for eid in required_sg_ids if eid not in confrontation_text]
+    missing_unverified = "unverifiedWifeLine" not in confrontation_text
+    contract_errors = check_evidence_contract(content, confrontation_text, lvl) if has_confrontation else []
 
     if not has_confrontation:
         print(" - Confrontation Question Set (### 3.4): FAIL (missing section ### 3.4 confrontationScript)")
     elif confrontation_em_dash:
         print(" - Confrontation Question Set (### 3.4): FAIL (contains forbidden em-dash or en-dash)")
     elif missing_unverified:
-        print(" - Confrontation Question Set (### 3.4): FAIL (Level >= 1 requires non-spoiler 'unverifiedWifeLine' prompts)")
-    elif missing_sg_in_script:
-        print(f" - Confrontation Question Set (### 3.4): FAIL (missing requiredSmokingGunEdgeIds in beats: {', '.join(missing_sg_in_script)})")
+        print(" - Confrontation Question Set (### 3.4): FAIL (requires non-spoiler 'unverifiedWifeLine' prompts)")
     else:
-        unverified_note = "optional for Level 0" if lvl == 0 else "unverifiedWifeLine + requiredSmokingGunEdgeIds covered"
-        print(f" - Confrontation Question Set (### 3.4): PASS ({unverified_note})")
+        print(" - Confrontation Question Set (### 3.4): PASS")
+
+    if contract_errors:
+        print(f" - Evidence contract (3.3, 3.4, 5.2): FAIL ({'; '.join(contract_errors)})")
+    elif has_confrontation:
+        print(" - Evidence contract (3.3, 3.4, 5.2): PASS (manual 9-rule review still required)")
 
     # 4. Check clue formatting and extraction
     combined_spec_text = content + ("\n" + read_text(storyboard_path) if storyboard_path.exists() else "")
@@ -348,7 +455,7 @@ def cmd_verify_spec(args):
         not has_confrontation
         or confrontation_em_dash
         or missing_unverified
-        or bool(missing_sg_in_script)
+        or bool(contract_errors)
     )
     if (
         missing_sec
