@@ -111,6 +111,8 @@ Tất cả các câu chuyện, tình huống và văn phong phải bám sát đ�
   - Mượn cớ "đặt hàng hộ đồng nghiệp để áp mã Freeship Extra".
   - Lập tài khoản ảo trên diễn đàn, hội nhóm Sugar Baby / Sugar Daddy.
 
+- **Giữ không khí hài, không gây tội lỗi**: Không dùng thai kỳ, con nhỏ, bệnh tật hay bạo lực để tạo kịch tính. Vợ luôn ở thế mạnh, nhất là ở phần kết: lời của vợ dí dỏm và dứt khoát, không van xin, không kể khổ. Bí mật của vợ, nếu có, là tin vui của chính cô ấy (ví dụ được thăng chức).
+
 ### 3.2. Quy tắc Xưng Hô Tiếng Việt Chuẩn Nhân Khẩu Học, Viết Tắt & Lối Sống Theo Persona
 *Mọi tương tác tiếng Việt (tin nhắn chat, SMS, email, ghi chú, nội dung chuyển khoản) bắt buộc tuân thủ chuẩn xưng hô tiếng Việt tự nhiên dựa trên tuổi tác và vai vế giữa người chồng với người đối thoại:*
 
@@ -249,4 +251,3 @@ Mỗi người chồng có một chuỗi màn riêng, hai chuỗi không lẫn d
 8. Tin cũ được tính là đã đọc. Chỉ nội dung mới có dấu chưa đọc.
 
 **Số dư ngân hàng**: số dư màn này = số dư màn trước + các giao dịch mới.
-
