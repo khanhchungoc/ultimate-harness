@@ -145,25 +145,37 @@ Tất cả các câu chuyện, tình huống và văn phong phải bám sát đ�
 
 1. **Một câu hỏi, một ý**: không có hai câu cùng chứng minh một ý. Thứ tự: ai -> quan hệ/động cơ -> ở đâu (lời nói dối của chồng vỡ cuối cùng).
 2. **Mỗi câu cần 1 chứng cứ không thể chối cãi** (số câu theo màn ở bảng mục 4). Đường ghép 2 chứng cứ chối được là tùy chọn, không thay yêu cầu này.
-3. **Thiếu chứng cứ thì chồng luôn thoát** và vợ mất 1 lượt (Màn 0 không trừ).
-4. **Đổi cớ khi đã có chứng cứ chối được**: chồng nhận phần đã bị chứng minh, đổi cớ, và cớ mới gợi ý phần còn thiếu. Không bao giờ chối ngược điều người chơi đã nối. `onFalse` chỉ được dùng cho mọi trường hợp khi nó không mâu thuẫn với chứng cứ chối được nào của câu đó; nếu mâu thuẫn, viết `deniedReplies` cho chứng cứ đó.
+3. **Thiếu thẻ thì chồng luôn thoát** và vợ mất 1 lượt (Màn 0 không trừ).
+4. **Đổi cớ khi đã có chứng cứ chối được**: chồng nhận phần đã bị chứng minh, đổi cớ, và cớ mới gợi ý phần còn thiếu. Không bao giờ chối ngược điều người chơi đã nối. Câu đúng hướng vẫn qua lượt theo quy tắc 8. `onFalse` chỉ được dùng cho mọi trường hợp khi nó không mâu thuẫn với chứng cứ chối được nào của câu đó; nếu mâu thuẫn, viết `deniedReplies` cho chứng cứ đó.
 5. **Vợ chỉ nói điều có trong mọi proof có thể kích hoạt câu đó**:
    - `wifeLine`: chỉ dữ kiện chung của mọi proof `undeniable` của câu hỏi.
    - `combinedWifeLine` (bắt buộc nếu câu có ghép): chỉ dữ kiện có trong cả hai chứng cứ ghép.
-   - `unverifiedWifeLine`: câu hỏi sơ hở, chỉ bám chi tiết người chơi chắc chắn đã thấy (thông báo khởi phát, danh bạ vỏ bọc, kết quả câu trước). Không nhắc dữ kiện chưa nối, không nêu tên thật.
-6. **Nhất quán lời cãi**: `onFalse` (`smug`) phản bác trực tiếp `unverifiedWifeLine` và khớp điều chồng đã nhận ở câu trước. `onTrue` là `nervous` ở câu giữa, `broken` ở câu cuối. `wifeLine` đánh tiếp từ lời cãi trước, không lặp tiền đề đã bị né.
+   - `unverifiedWifeLine` (câu đúng hướng) và mọi câu yếu: câu hỏi sơ hở, chỉ bám chi tiết người chơi chắc chắn đã thấy (thông báo khởi phát, danh bạ vỏ bọc, kết quả câu trước). Không nhắc dữ kiện chưa nối, không nêu tên thật.
+6. **Nhất quán lời cãi**: `onFalse` (`smug`) phản bác trực tiếp câu vợ vừa hỏi và khớp điều chồng đã nhận ở câu trước. `onTrue` là `nervous` ở câu giữa, `broken` ở câu cuối. `wifeLine` đánh tiếp từ lời cãi trước, không lặp tiền đề đã bị né.
 7. **Cấu trúc slot và ngôn ngữ**:
    - `opening`: đúng 1 lựa chọn, chồng trả lời `confident`.
-   - Mỗi `beat`: đúng 1 lựa chọn `isLead: true` và 1-2 bẫy nghi ngờ (không `isLead`, chỉ có `onFalse` khớp roast của bẫy đó); `slot` (`up`, `left`, `right`, `down`) duy nhất trong beat.
+   - Mỗi `beat`: đúng 1 lựa chọn `isLead: true`, đúng 2 câu yếu và tối đa 1 bẫy thẻ thừa; `slot` (`up`, `left`, `right`, `down`) duy nhất trong beat.
+   - **Câu yếu**: lựa chọn không `isLead`, cùng ý với câu đúng hướng nhưng suy luận sai, không cần thẻ riêng, chỉ có `onFalse`.
+   - **Bẫy thẻ thừa**: lựa chọn không `isLead` về một nghi vấn khác, chỉ hiện khi người chơi ghim thẻ của nghi vấn đó.
    - `ending`: phán quyết `outcome: "divorce" | "forgive"`. Bí mật của vợ (nếu có) chỉ nói ở bước này.
    - Vợ giữ xưng hô `em` - `anh` suốt đối chất, kể cả khi giận; dùng `{{husband.shortName}}`; **cấm em-dash / en-dash (`U+2014` / `U+2013`)** trong mọi lời thoại.
-8. **Thoại theo thẻ và dây nối** (mỗi câu hỏi 3 mức, không viết câu riêng cho từng tổ hợp thẻ):
-   - Thiếu thẻ: vợ hỏi `unverifiedWifeLine`, chồng đáp `onFalse`.
-   - Đủ thẻ của một proof nhưng chưa nối đúng: chồng đáp `unlinkedReply` (`smug`), cớ gợi ý còn thiếu dây.
-   - Dây đúng: `wifeLine` và `onTrue`.
+8. **Thoại theo thẻ và dây nối** (số câu và độ khó theo công sức người chơi, không viết câu riêng cho từng tổ hợp thẻ):
+
+   | Người chơi có | Câu hiện ra | Chọn câu đúng hướng |
+   |---|---|---|
+   | Thiếu thẻ | 2-3 câu yếu (`unverifiedWifeLine` cũng tính là yếu) | Thua, chồng đáp `onFalse` |
+   | Đủ thẻ của một proof, chưa nối dây liên quan | `unverifiedWifeLine` + 2 câu yếu | Qua lượt, mất 1 lượt, chồng đáp `unlinkedReply` |
+   | Mới nối dây chối được | `unverifiedWifeLine` + 1 câu yếu | Qua lượt, mất 1 lượt, chồng đáp `unlinkedReply` |
+   | Nối đúng dây quyết định (kể cả cặp ghép) | `wifeLine` | Qua lượt, không mất lượt, chồng đáp `onTrue` |
+
+   - Chọn câu yếu hoặc bẫy thì thua lượt. Màn 0 không trừ lượt.
+   - `unlinkedReply` (`nervous`): chồng chột dạ và nhận một phần, không chối thoát, không nhận điều người chơi chưa thấy.
+   - Bẫy thẻ thừa lấp chỗ trống, tổng tối đa 3 câu trên màn hình.
+   - Lối thoát "đi tìm thêm bằng chứng" là nút nhỏ riêng, không tính là một câu.
    - `bonusReply` (tùy chọn, tối đa 1 mỗi màn): thay `wifeLine` và `onTrue` khi bảng có thêm một dây "à, ra thế" (`edgeId`).
    - `wrongSuspect` (nên có): thẻ duy nhất khi cáo buộc nhầm người; người có câu bẫy riêng thì dùng câu bẫy.
-9. **Ngân sách giọng đọc**: mỗi câu hỏi 2 câu của vợ và 3 phản ứng của chồng; mỗi bẫy 2 câu. `combinedWifeLine`, `deniedReplies` và `bonusReply` là phần thêm, chỉ viết khi cần. Duyệt chữ xong mới thu âm.
+   - **Trạng thái game**: bảng này chưa được lập trình. Game hiện tại vẫn cho thua khi chưa nối dây. Khi game chạy theo bảng, xóa gạch đầu dòng này.
+9. **Ngân sách giọng đọc**: mỗi câu hỏi 2 câu của vợ và 3 phản ứng của chồng; mỗi câu yếu và mỗi bẫy 2 câu. `combinedWifeLine`, `deniedReplies` và `bonusReply` là phần thêm, chỉ viết khi cần. Duyệt chữ xong mới thu âm.
 10. **Giọng hài**: đọc `.agent-artifacts/requirements/stories/humor-style-guide.md` trong repo game trước khi viết thoại; được chép trực tiếp câu trong đó. Viết như vợ chồng nói hằng ngày, không sến, không chơi chữ lãng mạn.
 
 ---

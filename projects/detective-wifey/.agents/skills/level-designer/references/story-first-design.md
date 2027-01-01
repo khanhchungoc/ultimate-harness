@@ -62,7 +62,7 @@ Mỗi màn chơi bắt đầu bằng việc thiết kế file [level-XX-storyboa
   2. Mỗi câu có chứng cứ `undeniable`; số câu đúng theo màn (2 / 3 / 4 / tối đa 5).
   3. Mỗi proof nối được bằng dây đúng của chính câu đó (bắc cầu); không dựa vào dây câu khác.
   4. Cặp ghép (nếu có) gồm 2 chứng cứ `deniable` cùng câu và đủ sức kết luận khi đi cùng nhau.
-  5. Thiếu chứng cứ thì chồng thoát; có chứng cứ chối được thì `onFalse` hoặc `deniedReplies` không chối ngược điều đã nối, và cớ mới gợi ý phần thiếu.
+  5. Thiếu thẻ thì chồng thoát, mỗi câu hỏi có đúng 2 câu yếu; có chứng cứ chối được thì `onFalse` hoặc `deniedReplies` không chối ngược điều đã nối, và cớ mới gợi ý phần thiếu.
   6. `wifeLine` / `combinedWifeLine` chỉ nêu dữ kiện có trong mọi proof kích hoạt nó; `unverifiedWifeLine` không lộ dây chưa nối hay tên thật.
   7. `contradicts_alibi` được chấm độ mạnh riêng, không mặc định `undeniable`.
   8. Dự kiến bảng đúng: dây đỏ là nhóm chứng cứ `undeniable`, còn lại vàng.

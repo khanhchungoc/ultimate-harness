@@ -80,11 +80,17 @@ level: <0 | 1 | 2 | 3>
 
 #### Câu hỏi chính (`isLead: true`)
 
-| beatId | topic | choiceId / slot | unverifiedWifeLine | wifeLine | combinedWifeLine | onTrue | onFalse (thiếu thẻ) | unlinkedReply (đủ thẻ, chưa nối) |
+| beatId | topic | choiceId / slot | unverifiedWifeLine | wifeLine | combinedWifeLine | onTrue | onFalse (thiếu thẻ) | unlinkedReply (đủ thẻ, đoán đúng hướng) |
 |---|---|---|---|---|---|---|---|---|
-| `beat_001` | <Ai?> | `choice_002` / `up` | *"<Câu hỏi sơ hở>"* | *"<Dữ kiện chung của mọi proof undeniable>"* | - | `nervous`: *"<Cớ mở đường sang câu sau>"* | `smug`: *"<Chối mặc định>"* | `smug`: *"<Cớ gợi ý còn thiếu dây>"* |
-| `beat_002` | <Quan hệ / động cơ?> | `choice_005` / `up` | *"<...>"* | *"<...>"* | - | `nervous`: *"<...>"* | `smug`: *"<...>"* | `smug`: *"<Cớ gợi ý còn thiếu dây>"* |
-| `beat_00K` | <Ở đâu?> | `choice_008` / `up` | *"<...>"* | *"<...>"* | *"<Bắt buộc nếu câu có ghép, nếu không thì ->"* | `broken`: *"<Nhận tội>"* | `smug`: *"<...>"* | `smug`: *"<Cớ gợi ý còn thiếu dây>"* |
+| `beat_001` | <Ai?> | `choice_002` / `up` | *"<Câu hỏi sơ hở>"* | *"<Dữ kiện chung của mọi proof undeniable>"* | - | `nervous`: *"<Cớ mở đường sang câu sau>"* | `smug`: *"<Chối mặc định>"* | `nervous`: *"<Nhận một phần, cớ gợi ý còn thiếu dây>"* |
+| `beat_002` | <Quan hệ / động cơ?> | `choice_005` / `up` | *"<...>"* | *"<...>"* | - | `nervous`: *"<...>"* | `smug`: *"<...>"* | `nervous`: *"<Nhận một phần, cớ gợi ý còn thiếu dây>"* |
+| `beat_00K` | <Ở đâu?> | `choice_008` / `up` | *"<...>"* | *"<...>"* | *"<Bắt buộc nếu câu có ghép, nếu không thì ->"* | `broken`: *"<Nhận tội>"* | `smug`: *"<...>"* | `nervous`: *"<Nhận một phần, cớ gợi ý còn thiếu dây>"* |
+
+#### Câu yếu (đúng 2 dòng mỗi `beatId`, theo quy tắc 8)
+
+| beatId | choiceId / slot | wifeLine | onFalse |
+|---|---|---|---|
+| `beat_001` | `choice_003` / `left` | *"<Cùng ý, suy luận sai, chỉ bám điều đã thấy>"* | `smug`: *"<Bắt bẻ đúng chỗ suy luận sai>"* |
 
 #### Lời thưởng (`bonusReply`, tùy chọn)
 
