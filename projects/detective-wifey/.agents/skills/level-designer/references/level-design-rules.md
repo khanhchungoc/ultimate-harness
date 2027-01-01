@@ -157,6 +157,7 @@ Tất cả các câu chuyện, tình huống và văn phong phải bám sát đ�
    - `opening`: đúng 1 lựa chọn, chồng trả lời `confident`.
    - Mỗi `beat`: đúng 1 lựa chọn `isLead: true`, đúng 2 câu yếu và 1-2 bẫy thẻ thừa; `slot` (`up`, `left`, `right`, `down`) duy nhất giữa các câu cùng hiện.
    - **Câu yếu**: lựa chọn không `isLead`, cùng ý với câu đúng hướng nhưng suy luận sai, không cần thẻ riêng, chỉ có `onFalse`.
+   - **Chữ trên thẻ**: không viết `cardLabel`. Thẻ câu hỏi in đúng câu vợ sẽ nói, nên mỗi câu phải đọc được trên thẻ (tối đa 3-4 dòng điện thoại).
    - **Độ dài không lộ đáp án**: so với 2 câu yếu, câu đúng hướng lúc ngắn nhất, lúc ở giữa, lúc dài nhất. Đổi giữa các beat, không theo quy luật.
    - **Bẫy thẻ thừa**: lựa chọn không `isLead` về một nghi vấn khác, chỉ hiện khi người chơi ghim thẻ của nghi vấn đó.
    - `ending`: phán quyết `outcome: "divorce" | "forgive"`. Bí mật của vợ (nếu có) chỉ nói ở bước này.
