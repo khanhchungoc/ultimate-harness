@@ -169,6 +169,7 @@ Tất cả các câu chuyện, tình huống và văn phong phải bám sát đ�
    | Nối đúng dây quyết định (kể cả cặp ghép) | `wifeLine` | Qua lượt, không mất lượt, chồng đáp `onTrue` |
 
    - Chọn câu yếu hoặc bẫy thì thua lượt. Màn 0 không trừ lượt.
+   - Nếu chỉ còn 1 lượt mà đoán đúng hướng khi chưa nối dây quyết định, vẫn qua lượt và không trừ lượt cuối.
    - `unlinkedReply` (`nervous`): chồng chột dạ và nhận một phần, không chối thoát, không nhận điều người chơi chưa thấy.
    - Bẫy thẻ thừa lấp chỗ trống, tổng tối đa 3 câu trên màn hình.
    - Lối thoát "đi tìm thêm bằng chứng" là nút nhỏ riêng, không tính là một câu.
