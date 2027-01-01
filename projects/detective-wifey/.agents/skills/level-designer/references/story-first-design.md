@@ -63,11 +63,11 @@ Mỗi màn chơi bắt đầu bằng việc thiết kế file [level-XX-storyboa
   3. Mỗi proof nối được bằng dây đúng của chính câu đó (bắc cầu); không dựa vào dây câu khác.
   4. Cặp ghép (nếu có) gồm 2 chứng cứ `deniable` cùng câu và đủ sức kết luận khi đi cùng nhau.
   5. Thiếu thẻ thì chồng thoát, mỗi câu hỏi có đúng 2 câu yếu; có chứng cứ chối được thì `onFalse` hoặc `deniedReplies` không chối ngược điều đã nối, và cớ mới gợi ý phần thiếu.
-  6. `wifeLine` / `combinedWifeLine` chỉ nêu dữ kiện có trong mọi proof kích hoạt nó; `unverifiedWifeLine` không lộ dây chưa nối hay tên thật.
+  6. `wifeLine` / `combinedWifeLine` chỉ nêu dữ kiện có trong mọi proof kích hoạt nó; `unlinkedWifeLine` nhắc manh mối nhưng không chỉ ra dây; `unverifiedWifeLine` không lộ dây chưa nối hay tên thật.
   7. `contradicts_alibi` được chấm độ mạnh riêng, không mặc định `undeniable`.
   8. Dự kiến bảng đúng: dây đỏ là nhóm chứng cứ `undeniable`, còn lại vàng.
   9. Mọi dây đúng thuộc đúng một câu hỏi.
-- Khi sửa bản ghi hoặc ý nghĩa clue, truy ngược sơ đồ Mermaid trong `level-XX-storyboard.md`, `edges[]`, `evidence[]`, gợi ý, lời đối chất (`unverifiedWifeLine`, `wifeLine`, `combinedWifeLine`, `onTrue`, `onFalse`, `deniedReplies`) và kết thúc phụ thuộc; cập nhật đồng bộ trên cả 3 file của màn chơi.
+- Khi sửa bản ghi hoặc ý nghĩa clue, truy ngược sơ đồ Mermaid trong `level-XX-storyboard.md`, `edges[]`, `evidence[]`, gợi ý, lời đối chất (`unverifiedWifeLine`, `unlinkedWifeLine`, `wifeLine`, `combinedWifeLine`, `onTrue`, `onFalse`, `deniedReplies`) và kết thúc phụ thuộc; cập nhật đồng bộ trên cả 3 file của màn chơi.
 
 Script chỉ kiểm tra cấu trúc, danh mục và một số cụm từ spoil. PASS không chứng minh tính tinh tế, nhân quả hoặc khả năng giải; phải đọc duyệt thủ công và báo phần chưa kiểm chứng.
 

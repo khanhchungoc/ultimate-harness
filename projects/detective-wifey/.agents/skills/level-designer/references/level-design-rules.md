@@ -150,7 +150,8 @@ Tất cả các câu chuyện, tình huống và văn phong phải bám sát đ�
 5. **Vợ chỉ nói điều có trong mọi proof có thể kích hoạt câu đó**:
    - `wifeLine`: chỉ dữ kiện chung của mọi proof `undeniable` của câu hỏi.
    - `combinedWifeLine` (bắt buộc nếu câu có ghép): chỉ dữ kiện có trong cả hai chứng cứ ghép.
-   - `unverifiedWifeLine` (câu đúng hướng) và mọi câu yếu: câu hỏi sơ hở, chỉ bám chi tiết người chơi chắc chắn đã thấy (thông báo khởi phát, danh bạ vỏ bọc, kết quả câu trước). Không nhắc dữ kiện chưa nối, không nêu tên thật.
+   - `unlinkedWifeLine` (câu đúng hướng khi đủ thẻ của một proof `undeniable` mà chưa nối): nhắc manh mối vợ đã tìm thấy, chỉ dữ kiện chung của mọi proof `undeniable`, chưa chỉ ra chúng khớp nhau thế nào.
+   - `unverifiedWifeLine` (khi thiếu thẻ) và mọi câu yếu: câu hỏi sơ hở, chỉ bám chi tiết người chơi chắc chắn đã thấy (thông báo khởi phát, danh bạ vỏ bọc, kết quả câu trước). Không nhắc dữ kiện chưa nối, không nêu tên thật.
 6. **Nhất quán lời cãi**: `onFalse` (`smug`) phản bác trực tiếp câu vợ vừa hỏi và khớp điều chồng đã nhận ở câu trước. `onTrue` là `nervous` ở câu giữa, `broken` ở câu cuối. `wifeLine` đánh tiếp từ lời cãi trước, không lặp tiền đề đã bị né.
 7. **Cấu trúc slot và ngôn ngữ**:
    - `opening`: đúng 1 lựa chọn, chồng trả lời `confident`.
@@ -161,11 +162,11 @@ Tất cả các câu chuyện, tình huống và văn phong phải bám sát đ�
    - Vợ giữ xưng hô `em` - `anh` suốt đối chất, kể cả khi giận; dùng `{{husband.shortName}}`; **cấm em-dash / en-dash (`U+2014` / `U+2013`)** trong mọi lời thoại.
 8. **Thoại theo thẻ và dây nối** (không viết câu riêng cho từng tổ hợp thẻ; số câu hiện ra và cách trừ lượt do US-016 quy định):
    - Thiếu thẻ: vợ hỏi `unverifiedWifeLine` hoặc câu yếu, chồng đáp `onFalse` của câu đó.
-   - Đủ thẻ của một proof nhưng chưa nối đúng, vợ hỏi đúng hướng: chồng đáp `unlinkedReply` (`nervous`), chột dạ, gợi ý còn thiếu dây, không nhận tội.
+   - Đủ thẻ của một proof `undeniable` nhưng chưa nối đúng: vợ hỏi `unlinkedWifeLine`, chồng đáp `unlinkedReply` (`nervous`). Chồng chỉ chột dạ và đánh trống lảng, không mách cách nối dây, không nhận tội.
    - Dây đúng: `wifeLine` và `onTrue`.
    - `bonusReply` (tùy chọn, tối đa 1 mỗi màn): thay `wifeLine` và `onTrue` khi bảng có thêm một dây "à, ra thế" (`edgeId`).
    - `wrongSuspect` (nên có): thẻ duy nhất khi cáo buộc nhầm người; người có câu bẫy riêng thì dùng câu bẫy.
-9. **Ngân sách giọng đọc**: mỗi câu hỏi 2 câu của vợ và 3 phản ứng của chồng; mỗi câu yếu và mỗi bẫy 2 câu. `combinedWifeLine`, `deniedReplies` và `bonusReply` là phần thêm, chỉ viết khi cần. Duyệt chữ xong mới thu âm.
+9. **Ngân sách giọng đọc**: mỗi câu hỏi 3 câu của vợ và 3 phản ứng của chồng; mỗi câu yếu và mỗi bẫy 2 câu. `combinedWifeLine`, `deniedReplies` và `bonusReply` là phần thêm, chỉ viết khi cần. Duyệt chữ xong mới thu âm.
 10. **Giọng hài**: đọc `.agent-artifacts/requirements/stories/humor-style-guide.md` trong repo game trước khi viết thoại; được chép trực tiếp câu trong đó. Viết như vợ chồng nói hằng ngày, không sến, không chơi chữ lãng mạn.
 
 ---
