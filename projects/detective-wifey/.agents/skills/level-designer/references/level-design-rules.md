@@ -155,7 +155,7 @@ Tất cả các câu chuyện, tình huống và văn phong phải bám sát đ�
 6. **Nhất quán lời cãi**: `onFalse` (`smug`) phản bác trực tiếp câu vợ vừa hỏi và khớp điều chồng đã nhận ở câu trước. `onTrue` là `nervous` ở câu giữa, `broken` ở câu cuối. `wifeLine` đánh tiếp từ lời cãi trước, không lặp tiền đề đã bị né.
 7. **Cấu trúc slot và ngôn ngữ**:
    - `opening`: đúng 1 lựa chọn, chồng trả lời `confident`.
-   - Mỗi `beat`: đúng 1 lựa chọn `isLead: true`, đúng 2 câu yếu và tối đa 1 bẫy thẻ thừa; `slot` (`up`, `left`, `right`, `down`) duy nhất trong beat.
+   - Mỗi `beat`: đúng 1 lựa chọn `isLead: true`, đúng 2 câu yếu và 1-2 bẫy thẻ thừa; `slot` (`up`, `left`, `right`, `down`) duy nhất giữa các câu cùng hiện.
    - **Câu yếu**: lựa chọn không `isLead`, cùng ý với câu đúng hướng nhưng suy luận sai, không cần thẻ riêng, chỉ có `onFalse`.
    - **Bẫy thẻ thừa**: lựa chọn không `isLead` về một nghi vấn khác, chỉ hiện khi người chơi ghim thẻ của nghi vấn đó.
    - `ending`: phán quyết `outcome: "divorce" | "forgive"`. Bí mật của vợ (nếu có) chỉ nói ở bước này.
