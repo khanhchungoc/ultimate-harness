@@ -188,7 +188,7 @@ Tất cả các câu chuyện, tình huống và văn phong phải bám sát đ�
 | **Đặc điểm manh mối** | Manh mối gián tiếp, chuỗi ngắn và gợi ý nguồn rõ | Mã khóa từ ngày kỷ niệm, lịch sử di chuyển (100% gián tiếp) | Phản chiếu gương/kính, hóa đơn ẩn trong spam (100% gián tiếp) |
 
 
-Màn 0 (hướng dẫn): **2** câu hỏi, sai không trừ lượt.
+Màn 0 (hướng dẫn): **2** câu hỏi, sai không trừ lượt. Beat của Màn 0 không bắt buộc có bẫy thẻ thừa.
 
 ---
 
