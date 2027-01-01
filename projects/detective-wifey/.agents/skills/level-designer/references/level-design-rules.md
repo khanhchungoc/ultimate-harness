@@ -145,8 +145,8 @@ Tất cả các câu chuyện, tình huống và văn phong phải bám sát đ�
 
 1. **Một câu hỏi, một ý**: không có hai câu cùng chứng minh một ý. Thứ tự: ai -> quan hệ/động cơ -> ở đâu (lời nói dối của chồng vỡ cuối cùng).
 2. **Mỗi câu cần 1 chứng cứ không thể chối cãi** (số câu theo màn ở bảng mục 4). Đường ghép 2 chứng cứ chối được là tùy chọn, không thay yêu cầu này.
-3. **Thiếu thẻ thì chồng luôn thoát** và vợ mất 1 lượt (Màn 0 không trừ).
-4. **Đổi cớ khi đã có chứng cứ chối được**: chồng nhận phần đã bị chứng minh, đổi cớ, và cớ mới gợi ý phần còn thiếu. Không bao giờ chối ngược điều người chơi đã nối. Câu đúng hướng vẫn qua lượt theo quy tắc 8. `onFalse` chỉ được dùng cho mọi trường hợp khi nó không mâu thuẫn với chứng cứ chối được nào của câu đó; nếu mâu thuẫn, viết `deniedReplies` cho chứng cứ đó.
+3. **Thiếu chứng cứ thì chồng luôn thoát.** Việc qua lượt và trừ lượt do US-016 quy định.
+4. **Đổi cớ khi đã có chứng cứ chối được**: chồng nhận phần đã bị chứng minh, đổi cớ, và cớ mới gợi ý phần còn thiếu. Không bao giờ chối ngược điều người chơi đã nối. `onFalse` chỉ được dùng cho mọi trường hợp khi nó không mâu thuẫn với chứng cứ chối được nào của câu đó; nếu mâu thuẫn, viết `deniedReplies` cho chứng cứ đó.
 5. **Vợ chỉ nói điều có trong mọi proof có thể kích hoạt câu đó**:
    - `wifeLine`: chỉ dữ kiện chung của mọi proof `undeniable` của câu hỏi.
    - `combinedWifeLine` (bắt buộc nếu câu có ghép): chỉ dữ kiện có trong cả hai chứng cứ ghép.
@@ -159,23 +159,12 @@ Tất cả các câu chuyện, tình huống và văn phong phải bám sát đ�
    - **Bẫy thẻ thừa**: lựa chọn không `isLead` về một nghi vấn khác, chỉ hiện khi người chơi ghim thẻ của nghi vấn đó.
    - `ending`: phán quyết `outcome: "divorce" | "forgive"`. Bí mật của vợ (nếu có) chỉ nói ở bước này.
    - Vợ giữ xưng hô `em` - `anh` suốt đối chất, kể cả khi giận; dùng `{{husband.shortName}}`; **cấm em-dash / en-dash (`U+2014` / `U+2013`)** trong mọi lời thoại.
-8. **Thoại theo thẻ và dây nối** (số câu và độ khó theo công sức người chơi, không viết câu riêng cho từng tổ hợp thẻ):
-
-   | Người chơi có | Câu hiện ra | Chọn câu đúng hướng |
-   |---|---|---|
-   | Thiếu thẻ | 2-3 câu yếu (`unverifiedWifeLine` cũng tính là yếu) | Thua, chồng đáp `onFalse` |
-   | Đủ thẻ của một proof, chưa nối dây liên quan | `unverifiedWifeLine` + 2 câu yếu | Qua lượt, mất 1 lượt, chồng đáp `unlinkedReply` |
-   | Mới nối dây chối được | `unverifiedWifeLine` + 1 câu yếu | Qua lượt, mất 1 lượt, chồng đáp `unlinkedReply` |
-   | Nối đúng dây quyết định (kể cả cặp ghép) | `wifeLine` | Qua lượt, không mất lượt, chồng đáp `onTrue` |
-
-   - Chọn câu yếu hoặc bẫy thì thua lượt. Màn 0 không trừ lượt.
-   - Nếu chỉ còn 1 lượt mà đoán đúng hướng khi chưa nối dây quyết định, vẫn qua lượt và không trừ lượt cuối.
-   - `unlinkedReply` (`nervous`): chồng chột dạ và nhận một phần, không chối thoát, không nhận điều người chơi chưa thấy.
-   - Bẫy thẻ thừa lấp chỗ trống, tổng tối đa 3 câu trên màn hình.
-   - Lối thoát "đi tìm thêm bằng chứng" là nút nhỏ riêng, không tính là một câu.
+8. **Thoại theo thẻ và dây nối** (không viết câu riêng cho từng tổ hợp thẻ; số câu hiện ra và cách trừ lượt do US-016 quy định):
+   - Thiếu thẻ: vợ hỏi `unverifiedWifeLine` hoặc câu yếu, chồng đáp `onFalse` của câu đó.
+   - Đủ thẻ của một proof nhưng chưa nối đúng, vợ hỏi đúng hướng: chồng đáp `unlinkedReply` (`nervous`), chột dạ, gợi ý còn thiếu dây, không nhận tội.
+   - Dây đúng: `wifeLine` và `onTrue`.
    - `bonusReply` (tùy chọn, tối đa 1 mỗi màn): thay `wifeLine` và `onTrue` khi bảng có thêm một dây "à, ra thế" (`edgeId`).
    - `wrongSuspect` (nên có): thẻ duy nhất khi cáo buộc nhầm người; người có câu bẫy riêng thì dùng câu bẫy.
-   - **Trạng thái game**: bảng này chưa được lập trình. Game hiện tại vẫn cho thua khi chưa nối dây. Khi game chạy theo bảng, xóa gạch đầu dòng này.
 9. **Ngân sách giọng đọc**: mỗi câu hỏi 2 câu của vợ và 3 phản ứng của chồng; mỗi câu yếu và mỗi bẫy 2 câu. `combinedWifeLine`, `deniedReplies` và `bonusReply` là phần thêm, chỉ viết khi cần. Duyệt chữ xong mới thu âm.
 10. **Giọng hài**: đọc `.agent-artifacts/requirements/stories/humor-style-guide.md` trong repo game trước khi viết thoại; được chép trực tiếp câu trong đó. Viết như vợ chồng nói hằng ngày, không sến, không chơi chữ lãng mạn.
 

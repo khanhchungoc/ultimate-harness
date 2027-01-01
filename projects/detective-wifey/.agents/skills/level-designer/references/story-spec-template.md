@@ -68,7 +68,7 @@ level: <0 | 1 | 2 | 3>
 
 ### 3.3. Lời chối khi đã có chứng cứ chối được (`deniedReplies`)
 
-*Chỉ viết dòng khi `onFalse` mâu thuẫn với chứng cứ chối được đó (quy tắc: [mục 3.3 quy tắc thiết kế](level-design-rules.md#33-quy-tắc-câu-hỏi-chứng-cứ--lời-chối-confrontationscript)). Mood luôn `smug`, vẫn mất 1 lượt. Game dùng dòng đầu tiên có chứng cứ đã được chứng minh. Không có dòng nào thì để bảng trống.*
+*Chỉ viết dòng khi `onFalse` mâu thuẫn với chứng cứ chối được đó (quy tắc: [mục 3.3 quy tắc thiết kế](level-design-rules.md#33-quy-tắc-câu-hỏi-chứng-cứ--lời-chối-confrontationscript)). Mood luôn `smug`. Game dùng dòng đầu tiên có chứng cứ đã được chứng minh. Không có dòng nào thì để bảng trống.*
 
 | beatId | evidenceId | husbandLine |
 |---|---|---|
@@ -80,11 +80,11 @@ level: <0 | 1 | 2 | 3>
 
 #### Câu hỏi chính (`isLead: true`)
 
-| beatId | topic | choiceId / slot | unverifiedWifeLine | wifeLine | combinedWifeLine | onTrue | onFalse (thiếu thẻ) | unlinkedReply (đủ thẻ, đoán đúng hướng) |
+| beatId | topic | choiceId / slot | unverifiedWifeLine | wifeLine | combinedWifeLine | onTrue | onFalse (thiếu thẻ) | unlinkedReply (đủ thẻ, chưa nối) |
 |---|---|---|---|---|---|---|---|---|
-| `beat_001` | <Ai?> | `choice_002` / `up` | *"<Câu hỏi sơ hở>"* | *"<Dữ kiện chung của mọi proof undeniable>"* | - | `nervous`: *"<Cớ mở đường sang câu sau>"* | `smug`: *"<Chối mặc định>"* | `nervous`: *"<Nhận một phần, cớ gợi ý còn thiếu dây>"* |
-| `beat_002` | <Quan hệ / động cơ?> | `choice_005` / `up` | *"<...>"* | *"<...>"* | - | `nervous`: *"<...>"* | `smug`: *"<...>"* | `nervous`: *"<Nhận một phần, cớ gợi ý còn thiếu dây>"* |
-| `beat_00K` | <Ở đâu?> | `choice_008` / `up` | *"<...>"* | *"<...>"* | *"<Bắt buộc nếu câu có ghép, nếu không thì ->"* | `broken`: *"<Nhận tội>"* | `smug`: *"<...>"* | `nervous`: *"<Nhận một phần, cớ gợi ý còn thiếu dây>"* |
+| `beat_001` | <Ai?> | `choice_002` / `up` | *"<Câu hỏi sơ hở>"* | *"<Dữ kiện chung của mọi proof undeniable>"* | - | `nervous`: *"<Cớ mở đường sang câu sau>"* | `smug`: *"<Chối mặc định>"* | `nervous`: *"<Chột dạ, gợi ý còn thiếu dây>"* |
+| `beat_002` | <Quan hệ / động cơ?> | `choice_005` / `up` | *"<...>"* | *"<...>"* | - | `nervous`: *"<...>"* | `smug`: *"<...>"* | `nervous`: *"<Chột dạ, gợi ý còn thiếu dây>"* |
+| `beat_00K` | <Ở đâu?> | `choice_008` / `up` | *"<...>"* | *"<...>"* | *"<Bắt buộc nếu câu có ghép, nếu không thì ->"* | `broken`: *"<Nhận tội>"* | `smug`: *"<...>"* | `nervous`: *"<Chột dạ, gợi ý còn thiếu dây>"* |
 
 #### Câu yếu (đúng 2 dòng mỗi `beatId`, theo quy tắc 8)
 
