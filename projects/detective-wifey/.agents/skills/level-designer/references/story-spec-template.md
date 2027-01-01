@@ -70,9 +70,9 @@ level: <0 | 1 | 2 | 3>
 
 *Chỉ viết dòng khi `onFalse` mâu thuẫn với chứng cứ chối được đó (quy tắc: [mục 3.3 quy tắc thiết kế](level-design-rules.md#33-quy-tắc-câu-hỏi-chứng-cứ--lời-chối-confrontationscript)). Mood luôn `smug`. Game dùng dòng đầu tiên có chứng cứ đã được chứng minh. Không có dòng nào thì để bảng trống.*
 
-| beatId | evidenceId | husbandLine |
-|---|---|---|
-| `beat_001` | `ev_<id>` | *"<Nhận phần đã chứng minh, đổi cớ, cớ gợi ý phần còn thiếu>"* |
+| beatId | evidenceId | wifeLine | husbandLine |
+|---|---|---|---|
+| `beat_001` | `ev_<id>` | *"<Nhắc manh mối đã nối, chưa kết luận thêm>"* | *"<Nhận phần đã chứng minh, đổi cớ, cớ gợi ý phần còn thiếu>"* |
 
 ### 3.4. Kịch bản Đối chất Theo Nhịp (`confrontationScript`)
 
