@@ -166,7 +166,7 @@ Tất cả các câu chuyện, tình huống và văn phong phải bám sát đ�
    - Vợ giữ xưng hô `em` - `anh` suốt đối chất, kể cả khi giận; dùng `{{husband.shortName}}`; **cấm em-dash / en-dash (`U+2014` / `U+2013`)** trong mọi lời thoại.
 8. **Thoại theo thẻ và dây nối** (không viết câu riêng cho từng tổ hợp thẻ; số câu hiện ra và cách trừ lượt do US-016 quy định):
    - Thiếu thẻ: vợ hỏi `unverifiedWifeLine` hoặc câu yếu, chồng đáp `onFalse` của câu đó.
-   - Đủ thẻ của một proof `undeniable` nhưng chưa nối đúng: vợ hỏi `unlinkedWifeLine`, chồng đáp `unlinkedReply` (`nervous`). Chồng chỉ chột dạ và đánh trống lảng, không mách cách nối dây, không nhận tội.
+   - Đủ thẻ của một proof `undeniable` nhưng chưa nối đúng: vợ hỏi `unlinkedWifeLine`, chồng đáp `unlinkedReply` (`nervous`). Chồng chột dạ nhưng chối bằng một lời giải thích nghe có lý cho đúng chi tiết vợ vừa hỏi. Không lảng sang chuyện khác, không mách cách nối dây, không nhận tội.
    - Dây đúng: `wifeLine` và `onTrue`.
    - `bonusReply` (tùy chọn, tối đa 1 mỗi màn): thay `wifeLine` và `onTrue` khi bảng có thêm một dây "à, ra thế" (`edgeId`).
    - `wrongSuspect` (nên có): thẻ duy nhất khi cáo buộc nhầm người; người có câu bẫy riêng thì dùng câu bẫy.
