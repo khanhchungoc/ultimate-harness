@@ -82,9 +82,9 @@ level: <0 | 1 | 2 | 3>
 
 | beatId | topic | choiceId / slot | unverifiedWifeLine | unlinkedWifeLine | wifeLine | combinedWifeLine | onTrue | onFalse (thiếu thẻ) | unlinkedReply (đủ thẻ, chưa nối) |
 |---|---|---|---|---|---|---|---|---|---|
-| `beat_001` | <Ai?> | `choice_002` / `up` | *"<Câu hỏi sơ hở>"* | *"<Nhắc manh mối, chưa chỉ ra dây>"* | *"<Dữ kiện chung của mọi proof undeniable>"* | - | `nervous`: *"<Cớ mở đường sang câu sau>"* | `smug`: *"<Chối mặc định>"* | `nervous`: *"<Chột dạ, đánh trống lảng>"* |
-| `beat_002` | <Quan hệ / động cơ?> | `choice_005` / `up` | *"<...>"* | *"<...>"* | *"<...>"* | - | `nervous`: *"<...>"* | `smug`: *"<...>"* | `nervous`: *"<Chột dạ, đánh trống lảng>"* |
-| `beat_00K` | <Ở đâu?> | `choice_008` / `up` | *"<...>"* | *"<...>"* | *"<...>"* | *"<Bắt buộc nếu câu có ghép, nếu không thì ->"* | `broken`: *"<Nhận tội>"* | `smug`: *"<...>"* | `nervous`: *"<Chột dạ, đánh trống lảng>"* |
+| `beat_001` | <Ai?> | `choice_002` / `up` | *"<Câu hỏi sơ hở>"* | *"<Nhắc manh mối, chưa chỉ ra dây>"* | *"<Dữ kiện chung của mọi proof undeniable>"* | - | `nervous`: *"<Cớ mở đường sang câu sau>"* | `smug`: *"<Chối mặc định>"* | `nervous`: *"<Chối đúng chi tiết vừa hỏi>"* |
+| `beat_002` | <Quan hệ / động cơ?> | `choice_005` / `up` | *"<...>"* | *"<...>"* | *"<...>"* | - | `nervous`: *"<...>"* | `smug`: *"<...>"* | `nervous`: *"<Chối đúng chi tiết vừa hỏi>"* |
+| `beat_00K` | <Ở đâu?> | `choice_008` / `up` | *"<...>"* | *"<...>"* | *"<...>"* | *"<Bắt buộc nếu câu có ghép, nếu không thì ->"* | `broken`: *"<Nhận tội>"* | `smug`: *"<...>"* | `nervous`: *"<Chối đúng chi tiết vừa hỏi>"* |
 
 #### Câu yếu (đúng 2 dòng mỗi `beatId`, theo quy tắc 8)
 
