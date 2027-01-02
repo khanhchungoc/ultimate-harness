@@ -65,6 +65,10 @@ Hành vi trong game (nối thẻ, bắc cầu, thông báo, màu dây) thuộc U
   - **Không thể đặt tên alias khác nhau cho cùng một số điện thoại giữa các app**: Nếu số điện thoại `0988456234` được lưu trong Danh bạ là *"Anh Tuấn Thợ Điện"*, thì trong ứng dụng SMS và Zola số này BẮT BUỘC phải mang cùng một tên hiển thị *"Anh Tuấn Thợ Điện"*.
   - **Luồng SMS theo liên hệ là tùy chọn**: Liên hệ trong danh bạ có thể không có luồng SMS (để trống). Ghi rõ trong `level-XX-phone-data.md` liên hệ nào có luồng SMS để dev không tự thêm hoặc xóa.
   - **Liên kết đồ thị thống nhất (Unified Alias Mapping)**: Bất kỳ bản ghi nào (SMS, Zola chat, Nhật ký cuộc gọi) xuất phát từ cùng một số điện thoại được ngụy trang đều đại diện cho cùng một vỏ bọc (`node_alias_tuan`), và việc người chơi ghim vỏ bọc từ SMS hay Zola đều có giá trị tương đương khi nối tới cầu nối số điện thoại (`BridgeNode`).
+- **Mỗi liên hệ một app chat (áp dụng cho mọi màn)**:
+  - Một liên hệ trong danh bạ chỉ nhắn ở một app: `internet-messaging` (Zola) hoặc `messages` (Tin nhắn), không chia hai bên và không đổi app giữa các màn.
+  - Mặc định người quen nhắn trên Zola. Khi cốt truyện cần, được dùng Tin nhắn cho liên hệ đó.
+  - Số thứ hai hoặc vỏ bọc lưu thành liên hệ riêng tính là một liên hệ riêng.
 - **Nhất quán Khẩu khí & Persona của Vỏ bọc (Disguise Persona Alignment)**:
   - Khi người chồng cố tình lưu tên bồ nhí thành một vỏ bọc (ví dụ: "Khoa BE" cho một người tình nữ), nếu người đó nhắn tin qua SMS hay Zola, nội dung tin nhắn và văn phong trao đổi phải phản ánh chân thực nhân vật thực sự đằng sau (hoặc giải thích được logic tại sao có tin nhắn đó). Tuyệt đối không để xảy ra lỗi tự mâu thuẫn đại từ trong cùng một câu (ví dụ: gọi đối phương là `"Anh Tuấn ơi"` nhưng lại xưng `"giúp anh nhé"`).
 
@@ -156,7 +160,7 @@ Tất cả các câu chuyện, tình huống và văn phong phải bám sát đ�
    - `opening`: đúng 1 lựa chọn, chồng trả lời `confident`.
    - Mỗi `beat`: đúng 1 lựa chọn `isLead: true` và 1-2 bẫy nghi ngờ (không `isLead`, chỉ có `onFalse` khớp roast của bẫy đó); `slot` (`up`, `left`, `right`, `down`) duy nhất trong beat.
    - `ending`: phán quyết `outcome: "divorce" | "forgive"`. Bí mật của vợ (nếu có) chỉ nói ở bước này.
-   - Vợ giữ xưng hô `em` - `anh` suốt đối chất, kể cả khi giận; dùng `{{husband.shortName}}`; **cấm em-dash / en-dash (`U+2014` / `U+2013`)** trong mọi lời thoại.
+   - Vợ xưng hô `em` - `anh`, kể cả khi giận; riêng câu `opening` và `ending` được xưng `tôi` để đẩy cao trào; dùng `{{husband.shortName}}`; **cấm em-dash / en-dash (`U+2014` / `U+2013`)** trong mọi lời thoại.
 8. **Thoại theo thẻ và dây nối** (mỗi câu hỏi 3 mức, không viết câu riêng cho từng tổ hợp thẻ):
    - Thiếu thẻ: vợ hỏi `unverifiedWifeLine`, chồng đáp `onFalse`.
    - Đủ thẻ của một proof nhưng chưa nối đúng: chồng đáp `unlinkedReply` (`smug`), cớ gợi ý còn thiếu dây.
@@ -257,5 +261,7 @@ Mỗi người chồng có một chuỗi màn riêng, hai chuỗi không lẫn d
 6. Bản ghi mới phải có ngày sau màn trước. Nếu ngày cũ hơn, ghi `backdatedReason` trên bản ghi: lý do trước đó người chơi không thấy.
 7. Màn sau coi như vợ đã tha thứ ở màn trước.
 8. Tin cũ được tính là đã đọc. Chỉ nội dung mới có dấu chưa đọc.
+9. Màn sau phải tiếp nối kết cục màn trước (hậu quả, lời hứa, vật đã bị bắt gặp) ở cả lời dẫn lẫn tin nhắn của người liên quan.
+10. Khi truyện nhảy thời gian, người thân và nhóm chat chính phải có tin mới. Việc còn dang dở (đơn đang giao, sổ tiết kiệm đến hạn, lời hẹn, khoản nợ) phải được cập nhật.
 
 **Số dư ngân hàng**: số dư màn này = số dư màn trước + các giao dịch mới.

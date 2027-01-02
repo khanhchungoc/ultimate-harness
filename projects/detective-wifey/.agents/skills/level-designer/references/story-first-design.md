@@ -51,6 +51,8 @@ Mỗi màn chơi bắt đầu bằng việc thiết kế file [level-XX-storyboa
 Đọc theo dòng thời gian thật từ `level-XX-storyboard.md` và đi ngược từ thông báo khởi phát:
 
 - Nếu màn nối từ màn trước, đọc điện thoại đã ghép (màn trước + phần thêm + phần đổi) theo [quy tắc điện thoại nối tiếp](level-design-rules.md#8-điện-thoại-nối-tiếp-giữa-các-màn): ngày, mã người, số dư, app mở và chứng cứ cũ không thắng câu hỏi mới.
+- Đọc lại theo từng liên hệ qua tất cả các màn: tin mới nối đúng tin cũ, không hẹn trùng giờ, mỗi liên hệ chỉ ở một app chat.
+- Giờ và số tiền nhắc trong chat khớp với ngân hàng, đơn hàng và lịch sử cuộc gọi; tổng các khoản cộng đúng.
 - Chuẩn bị trước hành động, giao hàng trước lấy hàng, quyền giữ/trao vật rõ; các cuộc gặp không mâu thuẫn. Ghi khoảng trống nếu chưa kiểm chứng được quãng di chuyển, không tự đặt thời gian hành trình.
 - Ngày, giờ, tên, số, địa điểm, tiền, trạng thái và đồ vật khớp giữa `husband-profile.md`, `level-XX-storyboard.md`, `level-XX.md` và `level-XX-phone-data.md`; không có dữ liệu sau lúc kiểm tra máy.
 - Mỗi thông báo khởi phát trùng nguyên văn và đúng phút với tin nhắn trong luồng nguồn. Lời giới thiệu màn (`storySnippet`, briefing) không nêu tên đồ vật, người hay chi tiết người chơi phải tự tìm ra.
