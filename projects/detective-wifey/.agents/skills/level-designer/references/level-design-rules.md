@@ -69,6 +69,7 @@ Hành vi trong game (nối thẻ, bắc cầu, thông báo, màu dây) thuộc U
   - Một liên hệ trong danh bạ chỉ nhắn ở một app: `internet-messaging` (Zola) hoặc `messages` (Tin nhắn), không chia hai bên và không đổi app giữa các màn.
   - Mặc định người quen nhắn trên Zola. Khi cốt truyện cần, được dùng Tin nhắn cho liên hệ đó.
   - Số thứ hai hoặc vỏ bọc lưu thành liên hệ riêng tính là một liên hệ riêng.
+- **Ảnh, video trong chat cũng nằm ở app Ảnh (áp dụng cho mọi màn)**: Ảnh, video gửi hoặc nhận trong app nhắn tin phải có ở `photos`; ghim từ bên nào cũng là cùng một chứng cứ. Khi thiết kế manh mối ảnh, tính cả hai đường tìm.
 - **Nhất quán Khẩu khí & Persona của Vỏ bọc (Disguise Persona Alignment)**:
   - Khi người chồng cố tình lưu tên bồ nhí thành một vỏ bọc (ví dụ: "Khoa BE" cho một người tình nữ), nếu người đó nhắn tin qua SMS hay Zola, nội dung tin nhắn và văn phong trao đổi phải phản ánh chân thực nhân vật thực sự đằng sau (hoặc giải thích được logic tại sao có tin nhắn đó). Tuyệt đối không để xảy ra lỗi tự mâu thuẫn đại từ trong cùng một câu (ví dụ: gọi đối phương là `"Anh Tuấn ơi"` nhưng lại xưng `"giúp anh nhé"`).
 
