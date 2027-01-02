@@ -149,26 +149,30 @@ Tất cả các câu chuyện, tình huống và văn phong phải bám sát đ�
 *Mỗi màn khai bộ câu hỏi tại mục `3.4` của `level-XX.md`, giọng chồng bám persona. Cách game chấm: US-016.*
 
 1. **Một câu hỏi, một ý**: không có hai câu cùng chứng minh một ý. Thứ tự: ai -> quan hệ/động cơ -> ở đâu (lời nói dối của chồng vỡ cuối cùng).
-2. **Mỗi câu cần 1 chứng cứ không thể chối cãi** (số câu theo màn ở bảng mục 4). Đường ghép 2 chứng cứ chối được là tùy chọn, không thay yêu cầu này.
-3. **Thiếu chứng cứ thì chồng luôn thoát** và vợ mất 1 lượt (Màn 0 không trừ).
-4. **Đổi cớ khi đã có chứng cứ chối được**: chồng nhận phần đã bị chứng minh, đổi cớ, và cớ mới gợi ý phần còn thiếu. Không bao giờ chối ngược điều người chơi đã nối. `onFalse` chỉ được dùng cho mọi trường hợp khi nó không mâu thuẫn với chứng cứ chối được nào của câu đó; nếu mâu thuẫn, viết `deniedReplies` cho chứng cứ đó.
+2. **Mỗi câu cần 1 chứng cứ không thể chối cãi** (số câu theo màn ở mục 4). Đường ghép 2 chứng cứ chối được là tùy chọn, không thay yêu cầu này.
+3. **Thua và chơi lại**: đối chất hỏng thì người chơi chơi lại từ câu 1, không giới hạn số lần, không có game over. Mỗi lần hỏng trừ sao: 0 / 1 / từ 2 lần hỏng = 3 / 2 / 1 sao. Màn 0 không trừ sao.
+4. **3 mức của mỗi câu** (dây chỉ có đỏ là chắc chắn, hoặc vàng là chưa đủ):
+   - **Dây đỏ (chứng cứ quyết định)**: thẻ gồm câu mạnh (`wifeLine`) và 1 câu yếu (game giữ câu dài nhất). Câu mạnh qua.
+   - **Đủ thẻ của proof `undeniable`, chưa nối đỏ**: thẻ gồm câu lửng (`unlinkedWifeLine`) và 2 câu yếu. Câu lửng QUA, chồng đáp `onTrue`, không mất gì.
+   - **Chưa đủ thẻ**: thẻ gồm `unverifiedWifeLine` và 2 câu yếu. Mọi câu đều hỏng, chồng đáp `onFalse`.
+   - **Đã nối chứng cứ chối được (dây vàng)**: câu chính vẫn hỏng. Câu "đã nối" (`deniedReplies[].wifeLine`, nếu có) thay `unverifiedWifeLine`. Chồng đáp `deniedReplies[].husbandLine`, nếu không có thì `unlinkedReply`. Câu có chứng cứ `deniable` phải có một trong hai. Cớ nhận phần đã chứng minh, không chối ngược, và gợi ý phần còn thiếu.
 5. **Vợ chỉ nói điều có trong mọi proof có thể kích hoạt câu đó**:
    - `wifeLine`: chỉ dữ kiện chung của mọi proof `undeniable` của câu hỏi.
    - `combinedWifeLine` (bắt buộc nếu câu có ghép): chỉ dữ kiện có trong cả hai chứng cứ ghép.
+   - `unlinkedWifeLine` (câu lửng): không lộ mối nối giữa các manh mối, nhưng không yếu như câu yếu.
+   - Câu yếu: đi hướng khác câu chính.
+   - Mọi lựa chọn trong một câu hỏi dài gần bằng nhau.
    - `unverifiedWifeLine`: câu hỏi sơ hở, chỉ bám chi tiết người chơi chắc chắn đã thấy (thông báo khởi phát, danh bạ vỏ bọc, kết quả câu trước). Không nhắc dữ kiện chưa nối, không nêu tên thật.
 6. **Nhất quán lời cãi**: `onFalse` (`smug`) phản bác trực tiếp `unverifiedWifeLine` và khớp điều chồng đã nhận ở câu trước. `onTrue` là `nervous` ở câu giữa, `broken` ở câu cuối. `wifeLine` đánh tiếp từ lời cãi trước, không lặp tiền đề đã bị né.
 7. **Cấu trúc slot và ngôn ngữ**:
    - `opening`: đúng 1 lựa chọn, chồng trả lời `confident`.
-   - Mỗi `beat`: đúng 1 lựa chọn `isLead: true` và 1-2 bẫy nghi ngờ (không `isLead`, chỉ có `onFalse` khớp roast của bẫy đó); `slot` (`up`, `left`, `right`, `down`) duy nhất trong beat.
+   - Mỗi `beat`: đúng 1 lựa chọn `isLead: true` và 2 câu yếu `isWeak: true` (chỉ có `onFalse`); `slot` (`up`, `left`, `right`, `down`) không trùng giữa các thẻ hiện cùng lúc.
+   - Đúng nghi phạm: không có câu bẫy về người khác.
+   - Sai nghi phạm: 1 thẻ riêng về người bị cáo buộc (lựa chọn không `isLead` có `aboutSuspectId`), chọn là thua ngay. Nghi phạm không có thẻ riêng dùng `wrongSuspect` (bắt buộc khai).
    - `ending`: phán quyết `outcome: "divorce" | "forgive"`. Bí mật của vợ (nếu có) chỉ nói ở bước này.
    - Vợ xưng hô `em` - `anh`, kể cả khi giận; riêng câu `opening` và `ending` được xưng `tôi` để đẩy cao trào; dùng `{{husband.shortName}}`; **cấm em-dash / en-dash (`U+2014` / `U+2013`)** trong mọi lời thoại.
-8. **Thoại theo thẻ và dây nối** (mỗi câu hỏi 3 mức, không viết câu riêng cho từng tổ hợp thẻ):
-   - Thiếu thẻ: vợ hỏi `unverifiedWifeLine`, chồng đáp `onFalse`.
-   - Đủ thẻ của một proof nhưng chưa nối đúng: chồng đáp `unlinkedReply` (`smug`), cớ gợi ý còn thiếu dây.
-   - Dây đúng: `wifeLine` và `onTrue`.
-   - `bonusReply` (tùy chọn, tối đa 1 mỗi màn): thay `wifeLine` và `onTrue` khi bảng có thêm một dây "à, ra thế" (`edgeId`).
-   - `wrongSuspect` (nên có): thẻ duy nhất khi cáo buộc nhầm người; người có câu bẫy riêng thì dùng câu bẫy.
-9. **Ngân sách giọng đọc**: mỗi câu hỏi 2 câu của vợ và 3 phản ứng của chồng; mỗi bẫy 2 câu. `combinedWifeLine`, `deniedReplies` và `bonusReply` là phần thêm, chỉ viết khi cần. Duyệt chữ xong mới thu âm.
+8. **Lời thưởng** (`bonusReply`, tùy chọn, tối đa 1 mỗi màn): thay `wifeLine` và `onTrue` khi bảng có thêm một dây "à, ra thế" (`edgeId`).
+9. **Ngân sách giọng đọc**: mỗi câu hỏi có 3 câu chính của vợ (`unverifiedWifeLine`, `unlinkedWifeLine`, `wifeLine`), 2 câu yếu và phản ứng của chồng cho từng câu. `combinedWifeLine`, `deniedReplies`, `unlinkedReply` và `bonusReply` chỉ viết khi cần. Duyệt chữ xong mới thu âm.
 10. **Giọng hài**: đọc `.agent-artifacts/requirements/stories/humor-style-guide.md` trong repo game trước khi viết thoại; được chép trực tiếp câu trong đó. Viết như vợ chồng nói hằng ngày, không sến, không chơi chữ lãng mạn.
 
 ---
@@ -181,13 +185,12 @@ Tất cả các câu chuyện, tình huống và văn phong phải bám sát đ�
 | **Số app có manh mối** | 3-4 apps | 5-6 apps | 8-11 apps |
 | **App mở** | Theo [nối tiếp](#8-điện-thoại-nối-tiếp-giữa-các-màn): chỉ tăng | Chỉ tăng | Chỉ tăng |
 | **Số mã khóa (Lock Challenges)** | **0 locks** | **1 lock** (PIN App hoặc Chat ẩn) | **2 locks** (PIN App + Thư mục ẩn / Két tiền) |
-| **Số lượt nghi ngờ tối đa** | **5 strikes** | **4 strikes** | **3 strikes** |
-| **Số chứng cứ không thể chối cãi (= số câu hỏi)** | **3** | **3-4** | **4-5** |
+| **Số câu hỏi** | **3** | **3** | **3** |
 | **Thời gian giải án trung bình**| 3-5 phút | 5-8 phút | 8-12 phút |
 | **Đặc điểm manh mối** | Manh mối gián tiếp, chuỗi ngắn và gợi ý nguồn rõ | Mã khóa từ ngày kỷ niệm, lịch sử di chuyển (100% gián tiếp) | Phản chiếu gương/kính, hóa đơn ẩn trong spam (100% gián tiếp) |
 
 
-Màn 0 (hướng dẫn): **2** câu hỏi, sai không trừ lượt.
+Màn 0 (hướng dẫn): **2** câu hỏi, 4 thẻ chính (2 thẻ mỗi câu), hỏng không trừ sao.
 
 ---
 

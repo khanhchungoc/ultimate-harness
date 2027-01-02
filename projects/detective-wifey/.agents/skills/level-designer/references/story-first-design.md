@@ -61,15 +61,15 @@ Mỗi màn chơi bắt đầu bằng việc thiết kế file [level-XX-storyboa
 - Ít nhất một đường giải đầy đủ qua dữ liệu nhìn thấy; người chơi có thể bắt đầu từ thứ tự khác. Không phụ thuộc ảnh chưa tạo hoặc trường/màn chưa tồn tại.
 - Kiểm tra 9 quy tắc chứng cứ cho mục `3.3`, `3.4` và `5.2`:
   1. Mỗi câu hỏi một ý, không trùng ý; thứ tự ai -> quan hệ/động cơ -> ở đâu.
-  2. Mỗi câu có chứng cứ `undeniable`; số câu đúng theo màn (2 / 3 / 4 / tối đa 5).
+  2. Mỗi câu có chứng cứ `undeniable`; số câu đúng theo [mục 4](level-design-rules.md#4-thang-phân-bậc-độ-khó--cấu-hình-ứng-dụng).
   3. Mỗi proof nối được bằng dây đúng của chính câu đó (bắc cầu); không dựa vào dây câu khác.
   4. Cặp ghép (nếu có) gồm 2 chứng cứ `deniable` cùng câu và đủ sức kết luận khi đi cùng nhau.
-  5. Thiếu chứng cứ thì chồng thoát; có chứng cứ chối được thì `onFalse` hoặc `deniedReplies` không chối ngược điều đã nối, và cớ mới gợi ý phần thiếu.
-  6. `wifeLine` / `combinedWifeLine` chỉ nêu dữ kiện có trong mọi proof kích hoạt nó; `unverifiedWifeLine` không lộ dây chưa nối hay tên thật.
+  5. Kết quả 3 mức và lời dây vàng đúng [quy tắc câu hỏi](level-design-rules.md#33-quy-tắc-câu-hỏi-chứng-cứ--lời-chối-confrontationscript).
+  6. `wifeLine` / `combinedWifeLine` chỉ nêu dữ kiện có trong mọi proof kích hoạt nó; `unverifiedWifeLine` và `unlinkedWifeLine` không lộ dây chưa nối hay tên thật.
   7. `contradicts_alibi` được chấm độ mạnh riêng, không mặc định `undeniable`.
   8. Dự kiến bảng đúng: dây đỏ là nhóm chứng cứ `undeniable`, còn lại vàng.
   9. Mọi dây đúng thuộc đúng một câu hỏi.
-- Khi sửa bản ghi hoặc ý nghĩa clue, truy ngược sơ đồ Mermaid trong `level-XX-storyboard.md`, `edges[]`, `evidence[]`, gợi ý, lời đối chất (`unverifiedWifeLine`, `wifeLine`, `combinedWifeLine`, `onTrue`, `onFalse`, `deniedReplies`) và kết thúc phụ thuộc; cập nhật đồng bộ trên cả 3 file của màn chơi.
+- Khi sửa bản ghi hoặc ý nghĩa clue, truy ngược sơ đồ Mermaid trong `level-XX-storyboard.md`, `edges[]`, `evidence[]`, gợi ý, lời đối chất (`unverifiedWifeLine`, `unlinkedWifeLine`, `wifeLine`, câu yếu, `combinedWifeLine`, `onTrue`, `onFalse`, `deniedReplies`) và kết thúc phụ thuộc; cập nhật đồng bộ trên cả 3 file của màn chơi.
 
 Script chỉ kiểm tra cấu trúc, danh mục và một số cụm từ spoil. PASS không chứng minh tính tinh tế, nhân quả hoặc khả năng giải; phải đọc duyệt thủ công và báo phần chưa kiểm chứng.
 
