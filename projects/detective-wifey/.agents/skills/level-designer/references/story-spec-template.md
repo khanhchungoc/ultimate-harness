@@ -63,16 +63,14 @@ level: <0 | 1 | 2 | 3>
   > *"<1-2 câu châm biếm sâu cay, bóc trần toàn bộ chiêu trò của chồng và tuyên bố người vợ thắng cuộc>"*
 - **Ghen Tuông Mù Quáng (`overJealousRoast`)**:
   > *"<Câu chọc quê hài hước cho từng nghi phạm vô tội khi người vợ kết tội nhầm>"*
-- **Bị Giật Lại Máy (Thất bại do hết lượt nghi ngờ)**:
-  > *"Bị giật lại máy! Chồng giật phắt điện thoại: 'Nửa đêm không ngủ còn mò mẫm máy anh làm gì?'"*
 
 ### 3.3. Lời chối khi đã có chứng cứ chối được (`deniedReplies`)
 
-*Chỉ viết dòng khi `onFalse` mâu thuẫn với chứng cứ chối được đó (quy tắc: [mục 3.3 quy tắc thiết kế](level-design-rules.md#33-quy-tắc-câu-hỏi-chứng-cứ--lời-chối-confrontationscript)). Mood luôn `smug`, vẫn mất 1 lượt. Game dùng dòng đầu tiên có chứng cứ đã được chứng minh. Không có dòng nào thì để bảng trống.*
+*Lời cho chứng cứ chối được đã nối (quy tắc: [mục 3.3 quy tắc thiết kế](level-design-rules.md#33-quy-tắc-câu-hỏi-chứng-cứ--lời-chối-confrontationscript)). Mood luôn `smug`. Cột `wifeLine` là tùy chọn (`-` nếu không có). Game dùng dòng đầu tiên có chứng cứ đã được chứng minh. Không có dòng nào thì để bảng trống.*
 
-| beatId | evidenceId | husbandLine |
-|---|---|---|
-| `beat_001` | `ev_<id>` | *"<Nhận phần đã chứng minh, đổi cớ, cớ gợi ý phần còn thiếu>"* |
+| beatId | evidenceId | wifeLine | husbandLine |
+|---|---|---|---|
+| `beat_001` | `ev_<id>` | *"<Câu hỏi về điều đã nối>"* | *"<Nhận phần đã chứng minh, đổi cớ, cớ gợi ý phần còn thiếu>"* |
 
 ### 3.4. Kịch bản Đối chất Theo Nhịp (`confrontationScript`)
 
@@ -80,11 +78,18 @@ level: <0 | 1 | 2 | 3>
 
 #### Câu hỏi chính (`isLead: true`)
 
-| beatId | topic | choiceId / slot | unverifiedWifeLine | wifeLine | combinedWifeLine | onTrue | onFalse (thiếu thẻ) | unlinkedReply (đủ thẻ, chưa nối) |
-|---|---|---|---|---|---|---|---|---|
-| `beat_001` | <Ai?> | `choice_002` / `up` | *"<Câu hỏi sơ hở>"* | *"<Dữ kiện chung của mọi proof undeniable>"* | - | `nervous`: *"<Cớ mở đường sang câu sau>"* | `smug`: *"<Chối mặc định>"* | `smug`: *"<Cớ gợi ý còn thiếu dây>"* |
-| `beat_002` | <Quan hệ / động cơ?> | `choice_005` / `up` | *"<...>"* | *"<...>"* | - | `nervous`: *"<...>"* | `smug`: *"<...>"* | `smug`: *"<Cớ gợi ý còn thiếu dây>"* |
-| `beat_00K` | <Ở đâu?> | `choice_008` / `up` | *"<...>"* | *"<...>"* | *"<Bắt buộc nếu câu có ghép, nếu không thì ->"* | `broken`: *"<Nhận tội>"* | `smug`: *"<...>"* | `smug`: *"<Cớ gợi ý còn thiếu dây>"* |
+| beatId | topic | choiceId / slot | unverifiedWifeLine | unlinkedWifeLine | wifeLine | combinedWifeLine | onTrue | onFalse | unlinkedReply (dây vàng, tùy chọn) |
+|---|---|---|---|---|---|---|---|---|---|
+| `beat_001` | <Ai?> | `choice_002` / `up` | *"<Câu hỏi sơ hở>"* | *"<Câu lửng>"* | *"<Dữ kiện chung của mọi proof undeniable>"* | - | `nervous`: *"<Cớ mở đường sang câu sau>"* | `smug`: *"<Chối mặc định>"* | `smug`: *"<Cớ gợi ý phần còn thiếu>"* |
+| `beat_002` | <Quan hệ / động cơ?> | `choice_005` / `up` | *"<...>"* | *"<...>"* | *"<...>"* | - | `nervous`: *"<...>"* | `smug`: *"<...>"* | `smug`: *"<...>"* |
+| `beat_00K` | <Ở đâu?> | `choice_008` / `up` | *"<...>"* | *"<...>"* | *"<...>"* | *"<Bắt buộc nếu câu có ghép, nếu không thì ->"* | `broken`: *"<Nhận tội>"* | `smug`: *"<...>"* | `smug`: *"<...>"* |
+
+#### Câu yếu (`isWeak: true`, đúng 2 mỗi câu hỏi)
+
+| beatId | weakChoiceId (kèm slot) | wifeLine | onFalse |
+|---|---|---|---|
+| `beat_001` | `choice_003` / `left` | *"<Câu yếu, hướng khác>"* | `smug`: *"<...>"* |
+| `beat_001` | `choice_004` / `right` | *"<Câu yếu, hướng khác>"* | `smug`: *"<...>"* |
 
 #### Lời thưởng (`bonusReply`, tùy chọn)
 
@@ -92,12 +97,12 @@ level: <0 | 1 | 2 | 3>
 |---|---|---|---|
 | `choice_008` | `edge_<id>` | *"<Chốt thêm bằng dây à, ra thế>"* | `broken`: *"<Hết đường chối>"* |
 
-#### Mở màn, bẫy nghi ngờ, nhầm người và kết thúc
+#### Mở màn, nhầm người và kết thúc
 
 | Bước | choiceId / slot | wifeLine | Phản ứng của chồng |
 |---|---|---|---|
 | `opening` (đúng 1 lựa chọn) | `choice_001` / `up` | *"{{husband.shortName}}, anh có gì giấu em không?"* | `confident`: *"<Câu chối ban đầu>"* |
-| `beat_001` bẫy | `choice_003` / `left` | *"<Bẫy nghi ngờ>"* | `smug`: *"<Roast của bẫy>"* |
+| nhầm người, thẻ riêng (1 mỗi nghi phạm vô tội) | `choice_012` / `left` | *"<Hỏi về người bị cáo buộc>"* | `smug`: *"<Roast>"* |
 | nhầm người (`wrongSuspect`) | `choice_009` / `up` | *"<Hỏi chung, không nêu tên>"* | `smug`: *"<Bảo vợ nhầm người>"* |
 | `ending` | `choice_010` / `left` (`divorce`) | *"<Chốt ly hôn>"* | `broken`: *"<Phản ứng cuối>"* |
 | `ending` | `choice_011` / `right` (`forgive`) | *"<Chốt tha thứ>"* | `broken`: *"<Phản ứng cuối>"* |
@@ -109,7 +114,6 @@ level: <0 | 1 | 2 | 3>
 
 ### 4.1. Phân cấp Độ khó
 - **Phân bậc Màn chơi**: Màn `<0 | 1 | 2 | 3>`
-- **Số lượt nghi ngờ tối đa (`allowedStrikes`)**: `<Màn 1: 5 | Màn 2: 4 | Màn 3: 3>`
 - **Số app có manh mối**: `<Màn 1: 3-4 | Màn 2: 5-6 | Màn 3: 8-11>`
 - **Số câu đố mã khóa (`lockChallenges`)**: `<Màn 1: 0 | Màn 2: 1 | Màn 3: 2>`
 

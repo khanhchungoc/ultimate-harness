@@ -216,7 +216,7 @@ def cmd_add(args):
     print(f"[Success] Added {clue_id} to {inv_file.name}")
 
 
-LEVEL_QUESTION_COUNT = {0: (2, 2), 1: (3, 3), 2: (3, 4), 3: (4, 5)}
+LEVEL_QUESTION_COUNT = {0: 2, 1: 3, 2: 3, 3: 3}
 
 
 def parse_tables(content: str) -> list[tuple[list[str], list[dict]]]:
@@ -264,9 +264,14 @@ def check_evidence_contract(content: str, confrontation_text: str, level: int) -
 
     if len(beats) != len(leads):
         errors.append("a beatId has more than one lead question")
-    low, high = LEVEL_QUESTION_COUNT.get(level, (1, 5))
-    if not low <= len(beats) <= high:
-        errors.append(f"level {level} needs {low} to {high} questions, found {len(beats)}")
+    expected = LEVEL_QUESTION_COUNT.get(level, 3)
+    if len(beats) != expected:
+        errors.append(f"level {level} needs {expected} questions, found {len(beats)}")
+    weak = table_rows(parse_tables(confrontation_text), "beatId", "weakChoiceId", "wifeLine")
+    for beat in beats:
+        count = sum(cell(r, "beatId") == beat for r in weak)
+        if count != 2:
+            errors.append(f"{beat}: needs 2 weak lines, found {count}")
 
     seen_edges: set[str] = set()
     seen_pairs: set[frozenset] = set()
@@ -315,7 +320,7 @@ def check_evidence_contract(content: str, confrontation_text: str, level: int) -
     for beat, row in beats.items():
         if (beat, "undeniable") not in by_id.values():
             errors.append(f"{beat}: no undeniable evidence")
-        for key in ("unverifiedWifeLine", "wifeLine", "onTrue", "onFalse"):
+        for key in ("unverifiedWifeLine", "unlinkedWifeLine", "wifeLine", "onTrue", "onFalse"):
             if not cell(row, key):
                 errors.append(f"{beat}: empty {key}")
         if beat in combined_beats and not cell(row, "combinedWifeLine"):
@@ -412,11 +417,13 @@ def cmd_verify_spec(args):
     else:
         print(" - Known Spoiler Phrase Scan: PASS (manual narrative/subtlety review still required)")
 
-    # 3. Check level constraints
-    if level_match:
-        expected_strikes = {0: "none", 1: 5, 2: 4, 3: 3}.get(lvl, 3)
-        print(f" - Level {lvl} Allowed Strikes ({expected_strikes}): PASS")
+    # 3. Retired rules: retries are unlimited, so a spec must not declare strikes
+    has_strikes = bool(re.search(r"allowedStrikes|\bstrikes?\b|lượt nghi ngờ|hết lượt", content, re.I))
+    if has_strikes:
+        print(" - Retired strike rules: FAIL (remove allowedStrikes / strikes; retries are unlimited)")
     else:
+        print(" - Retired strike rules: PASS")
+    if not level_match:
         print(" - Level number: FAIL (missing 'level: <0|1|2|3>' in frontmatter)")
 
     # 3b. Check confrontation question set (section 3.4)
@@ -426,6 +433,8 @@ def cmd_verify_spec(args):
     confrontation_em_dash = bool(re.search(r"[\u2014\u2013]", confrontation_text))
     missing_unverified = "unverifiedWifeLine" not in confrontation_text
     contract_errors = check_evidence_contract(content, confrontation_text, lvl) if has_confrontation else []
+    if has_confrontation and "wrongSuspect" not in confrontation_text:
+        contract_errors.append("missing wrongSuspect card")
 
     if not has_confrontation:
         print(" - Confrontation Question Set (### 3.4): FAIL (missing section ### 3.4 confrontationScript)")
@@ -463,6 +472,7 @@ def cmd_verify_spec(args):
         or spoilers_failed
         or not is_husband_dir
         or confrontation_failed
+        or has_strikes
         or (storyboard_path.exists() and not storyboard_ok)
     ):
         sys.exit(1)
